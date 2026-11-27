@@ -64,7 +64,7 @@ function renderHomePage(initialEntries = ['/']) {
   };
 }
 
-describe('HomePage hero connected to assistant', () => {
+describe('HomePage landing experience', () => {
   beforeEach(() => {
     window.localStorage.clear();
     vi.restoreAllMocks();
@@ -81,6 +81,27 @@ describe('HomePage hero connected to assistant', () => {
           { error: { code: 'unauthenticated', message: 'Unauthenticated.' } },
           401,
         );
+      }
+
+      if (url.includes('/api/v1/categories')) {
+        return jsonResponse({
+          data: [
+            {
+              id: 1,
+              parent_id: null,
+              name: 'Laptops',
+              slug: 'laptops',
+              products_count: 10,
+            },
+            {
+              id: 2,
+              parent_id: null,
+              name: 'Smartphones',
+              slug: 'smartphones',
+              products_count: 10,
+            },
+          ],
+        });
       }
 
       if (url.includes('/api/v1/products')) {
@@ -110,7 +131,7 @@ describe('HomePage hero connected to assistant', () => {
     expect(
       screen.getByRole('heading', {
         level: 1,
-        name: 'Decide what to buy, with the homework done.',
+        name: 'Compare specs, skip the guesswork.',
       }),
     ).toBeInTheDocument();
 
@@ -128,7 +149,6 @@ describe('HomePage hero connected to assistant', () => {
       screen.getByRole('button', { name: /Catalog/i }),
     ).toBeInTheDocument();
 
-    // Verify all starter prompts are present
     for (const prompt of STARTER_PROMPT_SUGGESTIONS) {
       expect(
         screen.getByRole('button', { name: prompt.text }),
@@ -192,11 +212,97 @@ describe('HomePage hero connected to assistant', () => {
     ).toBeInTheDocument();
   });
 
-  it('links to catalog, compare, and assistant from the secondary action buttons', () => {
+  it('switches interactive verdict finalist details when clicking finalist cards', async () => {
+    const user = userEvent.setup();
+    renderHomePage();
+
+    expect(
+      screen.getByRole('heading', {
+        level: 3,
+        name: /Best Overall Choice: Apple MacBook Air 15" M3/i,
+      }),
+    ).toBeInTheDocument();
+
+    const secondFinalist = screen.getByRole('button', {
+      name: /Dell XPS 13 9340/i,
+    });
+    await user.click(secondFinalist);
+
+    expect(secondFinalist).toHaveAttribute('aria-pressed', 'true');
+    expect(
+      screen.getByRole('heading', {
+        level: 3,
+        name: /Best Ultraportable: Dell XPS 13 9340/i,
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it('shows all six category filter tabs and renders an error state with retry if products fail', async () => {
+    const user = userEvent.setup();
+    let failProducts = true;
+
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = String(input);
+
+      if (url.includes('/api/v1/auth/me')) {
+        return jsonResponse(
+          { error: { code: 'unauthenticated', message: 'Unauthenticated.' } },
+          401,
+        );
+      }
+
+      if (url.includes('/api/v1/categories')) {
+        return jsonResponse({ data: [] });
+      }
+
+      if (url.includes('/api/v1/products')) {
+        if (failProducts) {
+          return jsonResponse(
+            { error: { code: 'server_error', message: 'Unavailable' } },
+            500,
+          );
+        }
+        return jsonResponse({
+          data: [],
+          meta: { current_page: 1, per_page: 6, total: 0, last_page: 1 },
+          links: {},
+        });
+      }
+
+      return jsonResponse({ data: [] });
+    });
+
+    renderHomePage();
+
+    for (const label of [
+      'All Picks',
+      'Phones',
+      'Laptops',
+      'Audio',
+      'Monitors',
+      'Keyboards',
+      'Watches',
+    ]) {
+      expect(screen.getByRole('tab', { name: label })).toBeInTheDocument();
+    }
+
+    expect(
+      await screen.findByText(/Could not load live Value Picks/i),
+    ).toBeInTheDocument();
+
+    failProducts = false;
+    await user.click(screen.getByRole('button', { name: /Retry fetch/i }));
+
+    expect(
+      await screen.findByText(/No products found in this category right now/i),
+    ).toBeInTheDocument();
+  });
+
+  it('links to catalog, compare, and categories cleanly', async () => {
     renderHomePage();
 
     const browseLink = screen.getByRole('link', {
-      name: /Browse 60\+ products/i,
+      name: /Browse (60\+|\d+) products/i,
     });
     expect(browseLink).toHaveAttribute('href', '/products');
 
@@ -205,9 +311,9 @@ describe('HomePage hero connected to assistant', () => {
     });
     expect(compareLink).toHaveAttribute('href', '/compare');
 
-    const assistantLink = screen.getByRole('link', {
-      name: /Ask shopping assistant/i,
-    });
-    expect(assistantLink).toHaveAttribute('href', '/assistant');
+    const laptopsLink = screen.getByRole('link', { name: 'Laptops' });
+    expect(laptopsLink).toHaveAttribute('href', '/products?category=laptops');
+
+    expect(await screen.findAllByText('10 models')).toHaveLength(2);
   });
 });

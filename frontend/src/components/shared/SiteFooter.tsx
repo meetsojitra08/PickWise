@@ -14,19 +14,19 @@ export function SiteFooter() {
     <footer className="border-t border-border bg-card">
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12">
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-12">
-          <div className="flex flex-col gap-3 lg:col-span-6">
+          <div className="flex flex-col gap-3 lg:col-span-5">
             <div>
               <PickwiseLogo />
             </div>
             <p className="max-w-md text-sm text-muted-foreground">
-              Decide what to buy, with the homework done. Compare specs side by
-              side, read review summaries, and explore budget-aware picks.
+              Compare specs, skip the guesswork. Inspect Value Scores, read
+              review summaries, and explore budget-grounded picks.
             </p>
           </div>
 
           <nav
             aria-label="Explore links"
-            className="flex flex-col gap-1 lg:col-span-3"
+            className="flex flex-col gap-1 lg:col-span-2"
           >
             <h2 className="mb-1 text-sm font-semibold text-foreground">
               Explore
@@ -43,7 +43,7 @@ export function SiteFooter() {
 
           <nav
             aria-label="Account links"
-            className="flex flex-col gap-1 lg:col-span-3"
+            className="flex flex-col gap-1 lg:col-span-2"
           >
             <h2 className="mb-1 text-sm font-semibold text-foreground">
               Account
@@ -69,6 +69,34 @@ export function SiteFooter() {
                 Admin
               </Link>
             ) : null}
+          </nav>
+
+          <nav
+            aria-label="Project and documentation links"
+            className="flex flex-col gap-1 lg:col-span-3"
+          >
+            <h2 className="mb-1 text-sm font-semibold text-foreground">
+              Project &amp; Docs
+            </h2>
+            <a
+              href="https://github.com/meetsojitra08/pickwise"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={FOOTER_LINK_CLASS}
+            >
+              Source on GitHub
+            </a>
+            <a
+              href="https://pickwise-api-f5fx.onrender.com/docs"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={FOOTER_LINK_CLASS}
+            >
+              API Docs (Swagger)
+            </a>
+            <Link to="/preview/verdict" className={FOOTER_LINK_CLASS}>
+              Verdict Component States
+            </Link>
           </nav>
         </div>
 

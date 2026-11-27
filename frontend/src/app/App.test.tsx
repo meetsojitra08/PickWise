@@ -90,7 +90,7 @@ describe('App shell and route layouts', () => {
     expect(
       screen.getByRole('heading', {
         level: 1,
-        name: 'Decide what to buy, with the homework done.',
+        name: 'Compare specs, skip the guesswork.',
       }),
     ).toBeInTheDocument();
     expect(
@@ -176,7 +176,7 @@ describe('App shell and route layouts', () => {
       expect(
         screen.getByRole('heading', {
           level: 1,
-          name: 'Decide what to buy, with the homework done.',
+          name: 'Compare specs, skip the guesswork.',
         }),
       ).toBeInTheDocument();
     });

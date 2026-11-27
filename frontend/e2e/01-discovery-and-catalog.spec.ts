@@ -28,7 +28,7 @@ test.describe('Storefront discovery, catalog filtering, theme & mobile layout', 
     await expect(
       page.getByRole('heading', {
         level: 1,
-        name: /Decide what to buy, with the homework done\./i,
+        name: /Compare specs, skip the guesswork\./i,
       }),
     ).toBeVisible();
 

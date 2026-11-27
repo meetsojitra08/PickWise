@@ -82,8 +82,8 @@ export function VerdictPreviewPage() {
               Multi-Product Compare Breakdown (Ready State)
             </h2>
             <p className="text-xs text-muted-foreground">
-              Used when 2 to 4 products are compared side-by-side in Phase 5
-              Step 11.
+              Used when 2 to 4 products are compared side-by-side on the Compare
+              page.
             </p>
           </div>
 
