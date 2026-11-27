@@ -1,41 +1,53 @@
-import {
-  ArrowRight,
-  CheckCircle2,
-  Columns3,
-  MessageSquareText,
-  TrendingUp,
-  XCircle,
-} from 'lucide-react';
+import { CheckCircle2, XCircle } from 'lucide-react';
 import { Link } from 'react-router';
-import { AiMark } from '@/components/shared/VerdictPanel';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
+
+const ENGINEERING_HIGHLIGHTS = [
+  {
+    index: '01',
+    title: 'Algorithmic Value Score',
+    description:
+      'Ranks every device 0–100 by benchmarking normalized spec percentiles against category price percentiles.',
+    to: '/products?sort=value',
+    cta: 'Sort by Value Score',
+  },
+  {
+    index: '02',
+    title: 'Per-Row Matrix Winner Math',
+    description:
+      'Line up 2 to 4 finalists side by side with automatic higher/lower-is-better row winners and shareable links.',
+    to: '/compare',
+    cta: 'Open Compare Matrix',
+  },
+  {
+    index: '03',
+    title: 'Database-Grounded AI & Quotas',
+    description:
+      'Prompts are constrained strictly to PostgreSQL candidate IDs, validated against your budget, and protected by Redis daily quotas.',
+    to: '/assistant',
+    cta: 'Try the Assistant',
+  },
+] as const;
 
 const COMPARISON_ROWS = [
   {
-    feature: 'Search & Matching',
-    traditional: 'Keyword-only match with promoted listings at the top',
-    pickwise:
-      'PostgreSQL tsvector full-text search + pg_trgm typo tolerance, zero paid ranks',
+    feature: 'Search Ranking',
+    traditional: 'Sponsored listings & paid placement bias',
+    pickwise: 'PostgreSQL tsvector + pg_trgm typo tolerance, zero ads',
   },
   {
-    feature: 'Budget Enforcement',
-    traditional: 'Upsells items well above your target price ceiling',
-    pickwise:
-      'Server-side price validation strictly enforces your hard budget cap',
+    feature: 'Budget Guardrail',
+    traditional: 'Upsells items well above your ceiling',
+    pickwise: 'Server-side price validation strictly enforces your cap',
   },
   {
-    feature: 'AI Recommendations',
-    traditional: 'Generic LLM replies that can invent specs or SKU names',
-    pickwise:
-      'Database-grounded prompts: every recommended ID is verified against PostgreSQL',
+    feature: 'AI Grounding',
+    traditional: 'Unverified LLM claims & invented SKU names',
+    pickwise: 'Every recommended ID verified against live catalog rows',
   },
   {
-    feature: 'Spec Comparison',
-    traditional: 'Switching across dozens of unstandardized retailer tabs',
-    pickwise:
-      'Interactive 2–4 product matrix with per-row winner math and shareable links',
+    feature: 'Spec Matrix',
+    traditional: '40 open tabs with inconsistent jargon',
+    pickwise: 'Unified 2–4 product grid with per-row winner detection',
   },
 ] as const;
 
@@ -43,249 +55,117 @@ export function ArchitectureAndFlowSection() {
   return (
     <section
       aria-labelledby="pillars-heading"
-      className="mx-auto w-full max-w-7xl space-y-16 px-4 sm:px-6"
+      className="mx-auto w-full max-w-7xl px-4 sm:px-6"
     >
-      <div>
-        <div className="max-w-2xl">
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">
+        {/* Left Editorial Column */}
+        <div className="lg:col-span-5">
           <h2
             id="pillars-heading"
-            className="font-heading text-2xl font-bold tracking-tight text-foreground sm:text-4xl"
+            className="font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl"
           >
-            How Pickwise cuts through decision fatigue
+            Built for decision clarity, not sponsored clicks.
           </h2>
-          <p className="mt-2 text-base text-muted-foreground">
-            Three deterministic and AI systems working together so every
-            recommendation stays grounded in real catalog rows.
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground sm:text-base">
+            Every recommendation combines deterministic spec math with
+            database-grounded AI reasoning.
           </p>
-        </div>
 
-        <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-3">
-          {/* Pillar 1: Value Score */}
-          <Card className="flex flex-col justify-between rounded-card border-border/80 bg-card p-6 shadow-xs">
-            <div>
-              <div className="flex size-11 items-center justify-center rounded-control bg-accent/15 text-warning dark:text-accent">
-                <TrendingUp
-                  className="size-5"
-                  strokeWidth={1.5}
-                  aria-hidden="true"
-                />
-              </div>
-              <h3 className="mt-4 font-heading text-xl font-bold text-foreground">
-                Algorithmic Value Score
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                Scores every device 0–100 by comparing its normalized hardware
-                spec percentile against its price percentile within the same
-                category.
-              </p>
-
-              <div className="mt-5 rounded-control border border-border/60 bg-muted/40 p-4">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-semibold text-foreground">
-                    Example Value Breakdown
+          <div className="mt-6 divide-y divide-border/70 border-t border-b border-border/70">
+            {ENGINEERING_HIGHLIGHTS.map((item) => (
+              <div key={item.index} className="py-4">
+                <div className="flex items-baseline gap-3">
+                  <span className="font-mono text-xs font-semibold text-accent">
+                    {item.index}
                   </span>
-                  <Badge className="bg-accent font-bold text-accent-foreground">
-                    92 / 100
-                  </Badge>
+                  <h3 className="font-heading text-base font-semibold text-foreground">
+                    {item.title}
+                  </h3>
                 </div>
-                <div className="mt-3 space-y-1.5 text-xs text-muted-foreground">
-                  <div className="flex items-baseline justify-between gap-2">
-                    <span>Hardware Spec Percentile</span>
-                    <span className="shrink-0 font-mono font-medium text-foreground">
-                      88th
-                    </span>
-                  </div>
-                  <div className="flex items-baseline justify-between gap-2">
-                    <span>Price Bracket Position</span>
-                    <span className="text-right font-mono font-medium text-positive">
-                      34th (Budget-friendly)
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="pt-5">
-              <Button asChild variant="ghost" className="p-0 text-primary">
-                <Link to="/products?sort=value">
-                  Browse by Value Score
-                  <ArrowRight
-                    className="size-4"
-                    strokeWidth={1.5}
-                    aria-hidden="true"
-                  />
-                </Link>
-              </Button>
-            </div>
-          </Card>
-
-          {/* Pillar 2: Side-by-Side Matrix */}
-          <Card className="flex flex-col justify-between rounded-card border-border/80 bg-card p-6 shadow-xs">
-            <div>
-              <div className="flex size-11 items-center justify-center rounded-control bg-primary/10 text-primary">
-                <Columns3
-                  className="size-5"
-                  strokeWidth={1.5}
-                  aria-hidden="true"
-                />
-              </div>
-              <h3 className="mt-4 font-heading text-xl font-bold text-foreground">
-                Side-by-Side Spec Matrix
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                Compare 2 to 4 devices in a unified grid with automatic per-row
-                winner detection, difference filtering, and shareable links.
-              </p>
-
-              <div className="mt-5 space-y-2 rounded-control border border-border/60 bg-muted/40 p-4 text-xs">
-                <div className="flex items-center justify-between border-b border-border/40 pb-2">
-                  <span className="text-muted-foreground">Battery Life</span>
-                  <span className="rounded bg-positive/15 px-2 py-0.5 font-semibold text-positive">
-                    ✓ 5,500mAh (Winner)
-                  </span>
-                </div>
-                <div className="flex items-center justify-between border-b border-border/40 pb-2">
-                  <span className="text-muted-foreground">Refresh Rate</span>
-                  <span className="font-mono text-foreground">120Hz LTPO</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground">Weight</span>
-                  <span className="rounded bg-positive/15 px-2 py-0.5 font-semibold text-positive">
-                    ✓ 167g (Lighter)
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div className="pt-5">
-              <Button asChild variant="ghost" className="p-0 text-primary">
-                <Link to="/compare">
-                  Open Comparison Tool
-                  <ArrowRight
-                    className="size-4"
-                    strokeWidth={1.5}
-                    aria-hidden="true"
-                  />
-                </Link>
-              </Button>
-            </div>
-          </Card>
-
-          {/* Pillar 3: Grounded Assistant */}
-          <Card className="flex flex-col justify-between rounded-card border-border/80 bg-card p-6 shadow-xs">
-            <div>
-              <div className="flex size-11 items-center justify-center rounded-control bg-secondary text-foreground">
-                <MessageSquareText
-                  className="size-5 text-primary"
-                  strokeWidth={1.5}
-                  aria-hidden="true"
-                />
-              </div>
-              <h3 className="mt-4 font-heading text-xl font-bold text-foreground">
-                Database-Grounded AI &amp; Quotas
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                Assistant calls filter PostgreSQL candidates first, validate
-                returned product IDs and budgets in code, and meter usage via
-                Redis daily counters.
-              </p>
-
-              <div className="mt-5 space-y-2 rounded-control border border-border/60 bg-muted/40 p-4 text-xs">
-                <div className="rounded-control bg-card p-2.5 text-foreground shadow-xs">
-                  &ldquo;Ultrabook for coding under ₹85,000&rdquo;
-                </div>
-                <div className="flex items-center gap-1.5 font-medium text-primary">
-                  <AiMark className="size-3.5 text-accent" />
-                  <span>
-                    Verified DB product IDs · Fallback safe on provider timeout
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div className="pt-5">
-              <Button asChild variant="ghost" className="p-0 text-primary">
-                <Link to="/assistant">
-                  Chat with the Assistant
-                  <ArrowRight
-                    className="size-4"
-                    strokeWidth={1.5}
-                    aria-hidden="true"
-                  />
-                </Link>
-              </Button>
-            </div>
-          </Card>
-        </div>
-      </div>
-
-      {/* Compact Responsive Comparison Table */}
-      <div className="overflow-hidden rounded-surface border border-border/80 bg-card shadow-xs">
-        <div className="border-b border-border/60 px-6 py-4">
-          <h3 className="font-heading text-lg font-bold text-foreground">
-            Pickwise vs. typical marketplace search
-          </h3>
-        </div>
-        <div className="md:overflow-x-auto">
-          <table className="block w-full text-left text-sm md:table">
-            <thead className="hidden border-b border-border/80 bg-muted/50 text-xs font-semibold text-foreground uppercase md:table-header-group">
-              <tr>
-                <th scope="col" className="px-6 py-3.5">
-                  Dimension
-                </th>
-                <th scope="col" className="px-6 py-3.5 text-muted-foreground">
-                  Typical Retail Search
-                </th>
-                <th
-                  scope="col"
-                  className="bg-primary/10 px-6 py-3.5 text-primary"
-                >
-                  Pickwise Architecture
-                </th>
-              </tr>
-            </thead>
-            <tbody className="block divide-y divide-border/60 md:table-row-group">
-              {COMPARISON_ROWS.map((row) => (
-                <tr
-                  key={row.feature}
-                  className="block space-y-2.5 p-4 transition-colors hover:bg-muted/20 md:table-row md:space-y-0 md:p-0"
-                >
-                  <th
-                    scope="row"
-                    className="block px-0 py-0 font-heading text-base font-semibold text-foreground md:table-cell md:px-6 md:py-4 md:font-sans md:text-sm"
+                <p className="mt-1 pl-7 text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                  {item.description}
+                </p>
+                <div className="mt-2 pl-7">
+                  <Link
+                    to={item.to}
+                    className="text-xs font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-primary hover:decoration-primary"
                   >
-                    {row.feature}
+                    {item.cta} →
+                  </Link>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Right Precision Comparison Table */}
+        <div className="overflow-hidden rounded-surface border border-border bg-card lg:col-span-7">
+          <div className="border-b border-border/70 px-5 py-4">
+            <h3 className="font-heading text-base font-bold text-foreground sm:text-lg">
+              Pickwise vs. typical marketplace search
+            </h3>
+          </div>
+          <div className="md:overflow-x-auto">
+            <table className="block w-full text-left text-sm md:table">
+              <thead className="hidden border-b border-border bg-muted/50 text-xs font-semibold text-muted-foreground uppercase md:table-header-group">
+                <tr>
+                  <th scope="col" className="px-5 py-3">
+                    Dimension
                   </th>
-                  <td className="block px-0 py-0 text-muted-foreground md:table-cell md:px-6 md:py-4">
-                    <span className="mb-1 block text-xs font-semibold text-muted-foreground md:hidden">
-                      Typical retail search
-                    </span>
-                    <div className="flex items-start gap-2 md:items-center">
-                      <XCircle
-                        className="mt-0.5 size-4 shrink-0 text-destructive/70 md:mt-0"
-                        strokeWidth={1.5}
-                        aria-hidden="true"
-                      />
-                      <span>{row.traditional}</span>
-                    </div>
-                  </td>
-                  <td className="block rounded-control bg-primary/5 p-3 font-medium text-foreground md:table-cell md:rounded-none md:px-6 md:py-4">
-                    <span className="mb-1 block text-xs font-semibold text-primary md:hidden">
-                      Pickwise
-                    </span>
-                    <div className="flex items-start gap-2 md:items-center">
-                      <CheckCircle2
-                        className="mt-0.5 size-4 shrink-0 text-positive md:mt-0"
-                        strokeWidth={1.5}
-                        aria-hidden="true"
-                      />
-                      <span>{row.pickwise}</span>
-                    </div>
-                  </td>
+                  <th scope="col" className="px-5 py-3">
+                    Typical Search
+                  </th>
+                  <th
+                    scope="col"
+                    className="bg-verdict-surface px-5 py-3 text-foreground"
+                  >
+                    Pickwise
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="block divide-y divide-border/60 md:table-row-group">
+                {COMPARISON_ROWS.map((row) => (
+                  <tr
+                    key={row.feature}
+                    className="block space-y-2 p-4 md:table-row md:space-y-0 md:p-0"
+                  >
+                    <th
+                      scope="row"
+                      className="block px-0 py-0 font-heading text-sm font-semibold text-foreground md:table-cell md:px-5 md:py-4 md:font-sans md:whitespace-nowrap"
+                    >
+                      {row.feature}
+                    </th>
+                    <td className="block px-0 py-0 text-xs text-muted-foreground md:table-cell md:px-5 md:py-4 sm:text-sm">
+                      <span className="mb-1 block text-[11px] font-semibold text-muted-foreground md:hidden">
+                        Typical search
+                      </span>
+                      <div className="flex items-start gap-2">
+                        <XCircle
+                          className="mt-0.5 size-4 shrink-0 text-negative/75"
+                          strokeWidth={1.5}
+                          aria-hidden="true"
+                        />
+                        <span>{row.traditional}</span>
+                      </div>
+                    </td>
+                    <td className="block rounded-control bg-verdict-surface p-3 text-xs font-medium text-foreground md:table-cell md:rounded-none md:px-5 md:py-4 sm:text-sm">
+                      <span className="mb-1 block text-[11px] font-semibold text-foreground md:hidden">
+                        Pickwise
+                      </span>
+                      <div className="flex items-start gap-2">
+                        <CheckCircle2
+                          className="mt-0.5 size-4 shrink-0 text-positive"
+                          strokeWidth={1.5}
+                          aria-hidden="true"
+                        />
+                        <span>{row.pickwise}</span>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </section>

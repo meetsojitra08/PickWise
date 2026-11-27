@@ -137,147 +137,147 @@ export function AssistantInputForm({
       {/* Main Unified Input Capsule */}
       <div
         className={cn(
-          'relative rounded-2xl border border-border/80 bg-card p-3 shadow-md transition-all',
-          'focus-within:border-primary/60 focus-within:ring-3 focus-within:ring-primary/15',
-          isQuotaExhausted && 'opacity-60 cursor-not-allowed',
+          'relative rounded-surface border border-border bg-card p-3 shadow-float transition-colors sm:px-4 sm:py-3',
+          'focus-within:border-primary/60 focus-within:ring-2 focus-within:ring-ring/20',
+          isQuotaExhausted && 'cursor-not-allowed opacity-60',
         )}
       >
-        {/* Top Controls: Category & Budget Filters */}
-        <div className="mb-2 flex flex-wrap items-center gap-2 border-b border-border/50 pb-2">
-          {/* Category Select Pill */}
-          <div className="relative flex min-w-0 flex-1 items-center sm:flex-initial">
-            <Tag
-              className="pointer-events-none absolute left-2.5 size-3.5 text-muted-foreground"
-              aria-hidden="true"
-            />
-            <label htmlFor="assistant-category" className="sr-only">
-              Filter by category
-            </label>
-            <select
-              id="assistant-category"
-              aria-label="Filter by category"
-              value={effectiveCategory}
-              onChange={(e) => {
-                setIsUserCleared(false);
-                setCategory(e.target.value);
-              }}
-              disabled={isPending || isQuotaExhausted}
-              className="h-10 w-full cursor-pointer appearance-none rounded-full border border-border/70 bg-muted/40 pr-6 pl-7 text-xs font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring sm:h-8 sm:w-auto sm:text-[11px]"
-            >
-              <option value="">All categories</option>
-              {flatCategories.map((cat) => (
-                <option key={cat.id} value={cat.slug}>
-                  {cat.name}
-                </option>
-              ))}
-            </select>
-            <span className="pointer-events-none absolute right-2 text-[10px] text-muted-foreground">
-              ▾
-            </span>
-          </div>
+        {/* Textarea first — natural chat feel */}
+        <label htmlFor="assistant-message" className="sr-only">
+          Message to assistant
+        </label>
+        <Textarea
+          id="assistant-message"
+          rows={1}
+          value={message}
+          onChange={(e) => setMessage(e.target.value)}
+          onKeyDown={handleKeyDown}
+          disabled={isPending || isQuotaExhausted}
+          placeholder={
+            isQuotaExhausted
+              ? 'Daily AI limit reached'
+              : "Ask anything (e.g., 'Laptop for video editing under ₹90,000')"
+          }
+          maxLength={500}
+          className="min-h-10 max-h-32 resize-none border-0 bg-transparent px-0 py-1 text-sm leading-relaxed shadow-none placeholder:text-muted-foreground focus-visible:ring-0"
+        />
 
-          {/* Budget Input Pill */}
-          <div className="relative flex min-w-0 flex-1 items-center sm:flex-initial">
-            <Wallet
-              className="pointer-events-none absolute left-2.5 size-3.5 text-muted-foreground"
-              aria-hidden="true"
-            />
-            <label htmlFor="assistant-budget" className="sr-only">
-              Maximum budget in rupees
-            </label>
-            <input
-              id="assistant-budget"
-              type="number"
-              min={0}
-              step={500}
-              placeholder="Max budget (₹)"
-              value={budgetMax}
-              onChange={(e) => {
-                setIsUserCleared(false);
-                setBudgetMax(e.target.value);
-              }}
-              disabled={isPending || isQuotaExhausted}
-              className="h-10 w-full rounded-full border border-border/70 bg-muted/40 pr-2.5 pl-7 text-xs font-medium text-foreground transition-colors placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring tabular-nums sm:h-8 sm:w-32 sm:text-[11px]"
-            />
-          </div>
-
-          {isPreferencesActive && (
-            <span
-              className="inline-flex items-center gap-1 rounded-full bg-accent/15 px-2 py-0.5 text-[10px] font-semibold text-accent-foreground dark:text-accent shadow-2xs"
-              data-testid="saved-preferences-badge"
-            >
-              <Sparkles className="size-2.5" aria-hidden="true" />
-              <span>Saved preferences applied</span>
-            </span>
-          )}
-
-          {(effectiveCategory !== '' || budgetMax !== '') && (
-            <button
-              type="button"
-              onClick={handleClearFilters}
-              className="cursor-pointer rounded-xs text-[10px] font-medium text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-            >
-              Clear filters
-            </button>
-          )}
-        </div>
-
-        {/* Textarea for shopper message */}
-        <div className="relative">
-          <label htmlFor="assistant-message" className="sr-only">
-            Message to assistant
-          </label>
-          <Textarea
-            id="assistant-message"
-            rows={2}
-            value={message}
-            onChange={(e) => setMessage(e.target.value)}
-            onKeyDown={handleKeyDown}
-            disabled={isPending || isQuotaExhausted}
-            placeholder={
-              isQuotaExhausted
-                ? 'Daily AI limit reached'
-                : "What are you looking for? (e.g., 'Laptop for video editing under 90,000')"
-            }
-            maxLength={500}
-            className="min-h-[58px] resize-none border-0 bg-transparent p-0 pr-12 text-sm leading-relaxed shadow-none focus-visible:ring-0 placeholder:text-muted-foreground"
-          />
-
-          {/* Bottom Bar inside the capsule */}
-          <div className="mt-2 flex items-center justify-between pt-1">
-            <div className="hidden sm:flex items-center gap-1.5 text-[11px] text-muted-foreground">
-              <CornerDownLeft className="size-3 text-muted-foreground/70" />
-              <span>Enter to send · Shift+Enter for newline</span>
-            </div>
-
-            <div className="flex items-center gap-2.5 ml-auto">
-              <span
-                className={cn(
-                  'text-[10px] tabular-nums',
-                  message.length > 450
-                    ? 'text-negative font-semibold'
-                    : 'text-muted-foreground',
-                )}
-                aria-live="polite"
+        {/* Single Clean Bottom Toolbar: Filters + Counter + Send */}
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-border/50 pt-2.5">
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+            {/* Category Select Pill */}
+            <div className="relative flex min-w-0 items-center">
+              <Tag
+                className="pointer-events-none absolute left-2.5 size-3.5 text-muted-foreground"
+                aria-hidden="true"
+              />
+              <label htmlFor="assistant-category" className="sr-only">
+                Filter by category
+              </label>
+              <select
+                id="assistant-category"
+                aria-label="Filter by category"
+                value={effectiveCategory}
+                onChange={(e) => {
+                  setIsUserCleared(false);
+                  setCategory(e.target.value);
+                }}
+                disabled={isPending || isQuotaExhausted}
+                className="h-9 cursor-pointer appearance-none rounded-full border border-border/80 bg-muted/50 pr-7 pl-8 text-xs font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring sm:h-8"
               >
-                {message.length}/500
+                <option value="">All categories</option>
+                {flatCategories.map((cat) => (
+                  <option key={cat.id} value={cat.slug}>
+                    {cat.name}
+                  </option>
+                ))}
+              </select>
+              <span className="pointer-events-none absolute right-2.5 text-[10px] text-muted-foreground">
+                ▾
               </span>
-
-              <Button
-                type="button"
-                size="sm"
-                disabled={!canSubmit}
-                onClick={handleSubmit}
-                aria-label="Send message"
-                className="size-10 rounded-full p-0 shadow-xs sm:size-8"
-              >
-                {isPending ? (
-                  <Sparkles className="size-4 animate-spin" />
-                ) : (
-                  <ArrowUp className="size-4 stroke-[2.5]" />
-                )}
-              </Button>
             </div>
+
+            {/* Budget Input Pill — wide enough so "Max budget (₹)" never clips */}
+            <div className="relative flex min-w-0 items-center">
+              <Wallet
+                className="pointer-events-none absolute left-2.5 size-3.5 text-muted-foreground"
+                aria-hidden="true"
+              />
+              <label htmlFor="assistant-budget" className="sr-only">
+                Maximum budget in rupees
+              </label>
+              <input
+                id="assistant-budget"
+                type="number"
+                min={0}
+                step={500}
+                placeholder="Max budget (₹)"
+                value={budgetMax}
+                onChange={(e) => {
+                  setIsUserCleared(false);
+                  setBudgetMax(e.target.value);
+                }}
+                disabled={isPending || isQuotaExhausted}
+                className="h-9 w-40 rounded-full border border-border/80 bg-muted/50 pr-3 pl-8 text-xs font-medium text-foreground transition-colors placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring tabular-nums sm:h-8 sm:w-44"
+              />
+            </div>
+
+            {isPreferencesActive && (
+              <span
+                className="inline-flex items-center gap-1 rounded-full bg-accent/15 px-2.5 py-0.5 text-[11px] font-medium text-foreground"
+                data-testid="saved-preferences-badge"
+              >
+                <Sparkles className="size-3 text-accent" aria-hidden="true" />
+                <span>Saved preferences applied</span>
+              </span>
+            )}
+
+            {(effectiveCategory !== '' || budgetMax !== '') && (
+              <button
+                type="button"
+                onClick={handleClearFilters}
+                className="cursor-pointer rounded-xs px-1 text-xs font-medium text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              >
+                Clear filters
+              </button>
+            )}
+          </div>
+
+          <div className="flex shrink-0 items-center gap-2.5">
+            <span
+              className="hidden items-center gap-1 text-[11px] text-muted-foreground lg:inline-flex"
+              aria-hidden="true"
+            >
+              <CornerDownLeft className="size-3" />
+              Enter
+            </span>
+
+            <span
+              className={cn(
+                'text-[11px] tabular-nums',
+                message.length > 450
+                  ? 'font-semibold text-negative'
+                  : 'text-muted-foreground',
+              )}
+              aria-live="polite"
+            >
+              {message.length}/500
+            </span>
+
+            <Button
+              type="button"
+              size="sm"
+              disabled={!canSubmit}
+              onClick={handleSubmit}
+              aria-label="Send message"
+              className="size-9 rounded-full p-0 shadow-xs sm:size-8"
+            >
+              {isPending ? (
+                <Sparkles className="size-4 animate-spin" />
+              ) : (
+                <ArrowUp className="size-4 stroke-[2.2]" />
+              )}
+            </Button>
           </div>
         </div>
       </div>

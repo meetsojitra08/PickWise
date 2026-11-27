@@ -130,7 +130,12 @@ export function AssistantThread({
       tabIndex={0}
       aria-label="Assistant message thread"
     >
-      <div className="mx-auto w-full max-w-4xl space-y-6">
+      <div
+        className={cn(
+          'mx-auto flex w-full max-w-3xl flex-col space-y-6',
+          isEmpty && !isSendingMessage && 'flex-1 justify-center',
+        )}
+      >
         {isEmpty && !isSendingMessage && (
           <AssistantPromptSuggestions
             onSelect={onSelectPrompt}

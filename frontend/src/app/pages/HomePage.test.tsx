@@ -218,20 +218,20 @@ describe('HomePage landing experience', () => {
 
     expect(
       screen.getByRole('heading', {
-        level: 3,
-        name: /Best Overall Choice: Apple MacBook Air 15" M3/i,
+        level: 2,
+        name: /Best Overall Choice: MacBook Air 15" M3/i,
       }),
     ).toBeInTheDocument();
 
     const secondFinalist = screen.getByRole('button', {
-      name: /Dell XPS 13 9340/i,
+      name: /Dell XPS 13/i,
     });
     await user.click(secondFinalist);
 
     expect(secondFinalist).toHaveAttribute('aria-pressed', 'true');
     expect(
       screen.getByRole('heading', {
-        level: 3,
+        level: 2,
         name: /Best Ultraportable: Dell XPS 13 9340/i,
       }),
     ).toBeInTheDocument();

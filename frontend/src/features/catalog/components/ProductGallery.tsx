@@ -18,7 +18,7 @@ export function ProductGallery({ name, images }: ProductGalleryProps) {
 
   return (
     <section aria-label="Product gallery" className="min-w-0">
-      <div className="flex aspect-4/3 items-center justify-center overflow-hidden rounded-surface border border-border bg-card">
+      <div className="relative flex aspect-4/3 items-center justify-center overflow-hidden rounded-surface border border-border bg-card dark:after:pointer-events-none dark:after:absolute dark:after:inset-0 dark:after:bg-black/10">
         {showImage && selectedImage ? (
           <img
             src={selectedImage.url ?? undefined}
@@ -33,7 +33,7 @@ export function ProductGallery({ name, images }: ProductGalleryProps) {
                   : [...failed, selectedImage.id],
               )
             }
-            className="size-full object-contain"
+            className="size-full object-contain dark:brightness-[0.84] dark:contrast-[1.06]"
           />
         ) : (
           <div className="flex flex-col items-center gap-3 text-muted-foreground">
@@ -65,7 +65,7 @@ export function ProductGallery({ name, images }: ProductGalleryProps) {
                   onError={() =>
                     setFailedImageIds((failed) => [...failed, image.id])
                   }
-                  className="size-full object-cover"
+                  className="size-full object-cover dark:brightness-[0.84] dark:contrast-[1.06]"
                 />
               ) : (
                 <Package

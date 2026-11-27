@@ -2,7 +2,6 @@ import { useMemo } from 'react';
 import { ArrowRight, Columns3 } from 'lucide-react';
 import { Link } from 'react-router';
 import { AiMark } from '@/components/shared/VerdictPanel';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useCatalogCategories } from '@/features/catalog/hooks/use-catalog-data';
 import { ArchitectureAndFlowSection } from './home/ArchitectureAndFlowSection';
@@ -26,78 +25,70 @@ export function HomePage() {
   }, [categories]);
 
   return (
-    <div className="flex flex-col gap-16 pb-20 sm:gap-24 sm:pb-28">
+    <div className="flex flex-col pb-20 sm:pb-24">
+      {/* 1. Editorial Split Hero + Signature Verdict Artifact */}
       <HeroSearchSection totalProductsCount={totalProductsCount} />
 
-      <TopValuePicksSection />
+      {/* 2. Live Database Showcase Band */}
+      <div className="border-y border-border/70 bg-muted/40 py-14 sm:py-18">
+        <TopValuePicksSection />
+      </div>
 
-      <CategoryGridSection categories={categories} />
+      {/* 3. Asymmetric Category Bento + Editorial Architecture */}
+      <div className="mt-16 flex flex-col gap-16 sm:mt-20 sm:gap-20">
+        <CategoryGridSection categories={categories} />
 
-      <ArchitectureAndFlowSection />
+        <ArchitectureAndFlowSection />
 
-      {/* Focused Closing CTA */}
-      <section
-        aria-labelledby="cta-heading"
-        className="mx-auto w-full max-w-7xl px-4 sm:px-6"
-      >
-        <div className="rounded-surface border border-border bg-card p-6 text-center shadow-xs sm:p-12">
-          <Badge
-            variant="outline"
-            className="mb-4 gap-1.5 border-primary/30 bg-primary/5 text-primary"
-          >
-            <AiMark className="size-3.5 text-accent" />
-            Free to explore · No sign-up required to search or compare
-          </Badge>
+        {/* 4. Signature Verdict-Styled Closing CTA */}
+        <section
+          aria-labelledby="cta-heading"
+          className="mx-auto w-full max-w-7xl px-4 sm:px-6"
+        >
+          <div className="flex flex-col justify-between gap-6 rounded-surface border-y border-r border-l-4 border-border border-l-accent bg-verdict-surface p-6 sm:p-10 lg:flex-row lg:items-center">
+            <div className="max-w-xl">
+              <div className="inline-flex items-center gap-2 text-xs font-semibold text-foreground">
+                <AiMark className="size-3.5 text-accent" />
+                <span>Free to explore · No sign-up required</span>
+              </div>
+              <h2
+                id="cta-heading"
+                className="mt-2 font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl"
+              >
+                Ready to pick with the numbers on your side?
+              </h2>
+              <p className="mt-2 text-sm text-muted-foreground sm:text-base">
+                Filter audited hardware specs, track 180-day price history, and
+                compare up to 4 finalists side by side.
+              </p>
+            </div>
 
-          <h2
-            id="cta-heading"
-            className="mx-auto max-w-2xl font-heading text-2xl font-bold tracking-tight text-foreground sm:text-4xl"
-          >
-            Ready to compare finalists without the noise?
-          </h2>
-
-          <p className="mx-auto mt-3 max-w-xl text-base text-muted-foreground">
-            Filter normalized hardware specs, inspect 180-day price history, and
-            get budget-grounded AI verdicts in seconds.
-          </p>
-
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-            <Button asChild size="lg" className="rounded-control">
-              <Link to="/products">
-                Browse Full Catalog
-                <ArrowRight
-                  className="size-4"
-                  strokeWidth={1.5}
-                  aria-hidden="true"
-                />
-              </Link>
-            </Button>
-            <Button
-              asChild
-              variant="outline"
-              size="lg"
-              className="rounded-control"
-            >
-              <Link to="/compare">
-                <Columns3
-                  className="size-4 text-primary"
-                  strokeWidth={1.5}
-                  aria-hidden="true"
-                />
-                Try Side-by-Side Compare
-              </Link>
-            </Button>
-            <Button
-              asChild
-              variant="ghost"
-              size="lg"
-              className="rounded-control"
-            >
-              <Link to="/assistant">Ask the Assistant</Link>
-            </Button>
+            <div className="flex flex-wrap items-center gap-3">
+              <Button asChild size="lg" className="rounded-control">
+                <Link to="/products">
+                  Explore Catalog
+                  <ArrowRight
+                    className="size-4"
+                    strokeWidth={1.5}
+                    aria-hidden="true"
+                  />
+                </Link>
+              </Button>
+              <Button
+                asChild
+                variant="outline"
+                size="lg"
+                className="rounded-control"
+              >
+                <Link to="/compare">
+                  <Columns3 className="size-4" aria-hidden="true" />
+                  Compare Matrix
+                </Link>
+              </Button>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
     </div>
   );
 }

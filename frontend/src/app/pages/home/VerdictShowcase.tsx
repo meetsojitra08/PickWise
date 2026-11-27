@@ -1,344 +1,188 @@
 import { useState } from 'react';
-import {
-  ArrowRight,
-  Check,
-  CheckCircle2,
-  Minus,
-  Scale,
-  ShieldCheck,
-} from 'lucide-react';
+import { ArrowRight, Check, Minus, ShieldCheck } from 'lucide-react';
 import { Link } from 'react-router';
 import { AiMark } from '@/components/shared/VerdictPanel';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
 interface VerdictFinalist {
-  rank: string;
   id: string;
+  shortLabel: string;
   name: string;
   specs: string;
+  price: string;
   fitScore: number;
   headline: string;
   summary: string;
-  whyItFits: Array<{ label: string; detail: string }>;
-  tradeoffs: string[];
+  whyItFits: string[];
+  tradeoff: string;
   sourceNote: string;
 }
 
 const VERDICT_FINALISTS: readonly VerdictFinalist[] = [
   {
-    rank: '#1',
     id: 'macbook-air-15-m3',
+    shortLabel: 'MacBook Air 15"',
     name: 'Apple MacBook Air 15" M3',
     specs: '16GB / 512GB · 1.51kg',
+    price: '₹96,900',
     fitScore: 94,
-    headline: 'Best Overall Choice: Apple MacBook Air 15" M3',
+    headline: 'Best Overall Choice: MacBook Air 15" M3',
     summary:
-      'Delivers strong ProRes timeline scrubbing per watt in a silent fanless chassis, paired with reliable all-day battery life.',
+      'Sustained 4K ProRes scrubbing in a silent fanless chassis with all-day battery life.',
     whyItFits: [
-      {
-        label: '16GB Unified Memory',
-        detail:
-          'Handles 4K timelines and multi-app creative workflows smoothly under the ₹1,00,000 cap.',
-      },
-      {
-        label: 'Silent fanless design',
-        detail:
-          'Remains completely noiseless during voiceover recording and studio sessions.',
-      },
-      {
-        label: 'Liquid Retina 500 nits',
-        detail:
-          'Factory-calibrated wide-color P3 display for dependable color grading on the move.',
-      },
+      '16GB unified memory handles multi-track 4K edits smoothly under ₹1L',
+      'Factory-calibrated Liquid Retina P3 display at 500 nits brightness',
     ],
-    tradeoffs: [
-      'Dual external display output requires closing the built-in laptop lid.',
-      'Port selection is limited to 2x Thunderbolt and MagSafe charging.',
-    ],
-    sourceNote: 'Grounded in 18 verified specs & approved shopper reviews',
+    tradeoff: 'Dual external displays require closing the built-in lid',
+    sourceNote: '18 specs · 214 verified reviews',
   },
   {
-    rank: '#2',
     id: 'dell-xps-13-9340',
+    shortLabel: 'Dell XPS 13',
     name: 'Dell XPS 13 9340',
     specs: 'Core Ultra 7 · 16GB / 512GB · 1.19kg',
+    price: '₹94,900',
     fitScore: 86,
     headline: 'Best Ultraportable: Dell XPS 13 9340',
     summary:
-      'Shaves over 300g off the 15-inch Air for frequent flyers while offering a sharp 120Hz InfinityEdge panel.',
+      'Over 300g lighter for frequent travel with a fluid 120Hz InfinityEdge display.',
     whyItFits: [
-      {
-        label: '1.19kg machined aluminum',
-        detail:
-          'Compact 13.4-inch footprint fits easily on cramped tray tables and small desks.',
-      },
-      {
-        label: '120Hz variable refresh',
-        detail:
-          'Smoother timeline scrubbing and UI responsiveness than standard 60Hz panels.',
-      },
-      {
-        label: 'Intel Arc iGPU + NPU',
-        detail:
-          'Hardware-accelerated AV1 encode helps speed up web and YouTube exports.',
-      },
+      '1.19kg CNC aluminum footprint fits easily on compact travel desks',
+      'Intel Arc hardware AV1 encoder accelerates web video exports',
     ],
-    tradeoffs: [
-      'Capacitive touch function row lacks physical tactile feedback.',
-      'Only 2x Thunderbolt 4 ports with no built-in headphone jack.',
-    ],
-    sourceNote: 'Grounded in 18 verified specs & approved shopper reviews',
+    tradeoff: 'Capacitive touch function row lacks physical key travel',
+    sourceNote: '18 specs · 142 verified reviews',
   },
   {
-    rank: '#3',
     id: 'thinkpad-t14s-gen-5',
+    shortLabel: 'ThinkPad T14s',
     name: 'Lenovo ThinkPad T14s Gen 5',
     specs: 'Snapdragon X Elite · 16GB / 512GB · 1.24kg',
+    price: '₹98,500',
     fitScore: 83,
-    headline: 'Best Keyboard & Ports: Lenovo ThinkPad T14s Gen 5',
+    headline: 'Best Keyboard & I/O: ThinkPad T14s Gen 5',
     summary:
-      'Combines full-size HDMI and USB-A connectivity with a best-in-class travel keyboard and multi-day endurance.',
+      'Full-size HDMI and USB-A ports paired with a tactile travel keyboard.',
     whyItFits: [
-      {
-        label: 'Full I/O without dongles',
-        detail:
-          'Includes 2x USB4, 2x USB-A, and full-size HDMI 2.1 for studio monitors.',
-      },
-      {
-        label: '1.5mm key-travel keyboard',
-        detail:
-          'Ideal for heavy scripting, documentation, and long editing sessions.',
-      },
-      {
-        label: 'Low-power 14" IPS matte',
-        detail:
-          'Anti-glare finish reduces reflections under harsh café or studio lighting.',
-      },
+      '2x USB4, 2x USB-A, and full HDMI 2.1 — zero dongles needed',
+      'Anti-glare 14" matte display cuts reflections in bright cafés',
     ],
-    tradeoffs: [
-      'Base 400-nit IPS panel has narrower color gamut than the MacBook Retina.',
-      'Some niche Windows x86 plugins run through Prism emulation.',
-    ],
-    sourceNote: 'Grounded in 18 verified specs & approved shopper reviews',
+    tradeoff: 'Base IPS panel has narrower gamut than Retina P3',
+    sourceNote: '18 specs · 98 verified reviews',
   },
 ];
 
 export function VerdictShowcase() {
   const [selectedId, setSelectedId] = useState<string>(VERDICT_FINALISTS[0].id);
-  const activeFinalist =
+  const active =
     VERDICT_FINALISTS.find((item) => item.id === selectedId) ??
     VERDICT_FINALISTS[0];
 
   return (
-    <div className="mt-12 sm:mt-16">
-      <div className="overflow-hidden rounded-surface border border-border/80 bg-card shadow-float">
-        {/* Window chrome header */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 bg-muted/40 px-4 py-3">
-          <div className="flex min-w-0 items-center gap-2">
-            <span className="size-3 shrink-0 rounded-full bg-destructive/60" />
-            <span className="size-3 shrink-0 rounded-full bg-warning/60" />
-            <span className="size-3 shrink-0 rounded-full bg-positive/60" />
-            <span className="ml-2 truncate font-mono text-xs text-muted-foreground">
-              pickwise.app/verdict · Interactive preview
+    <div className="rounded-surface border border-border bg-card p-4 shadow-float sm:p-5">
+      {/* Segmented Finalist Switcher */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/70 pb-3">
+        <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+          <ShieldCheck className="size-3.5 text-positive" aria-hidden="true" />
+          <span>Sample Verdict · Under ₹1,00,000</span>
+        </div>
+        <span className="font-mono text-xs font-medium text-foreground tabular-nums">
+          {active.price}
+        </span>
+      </div>
+
+      <div
+        role="group"
+        aria-label="Preview finalist verdicts"
+        className="mt-3 grid grid-cols-3 gap-1.5 rounded-control bg-muted p-1"
+      >
+        {VERDICT_FINALISTS.map((item) => {
+          const isSelected = item.id === active.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              aria-pressed={isSelected}
+              onClick={() => setSelectedId(item.id)}
+              className={cn(
+                'cursor-pointer truncate rounded-sm px-2 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring',
+                isSelected
+                  ? 'bg-card text-foreground shadow-xs'
+                  : 'text-muted-foreground hover:text-foreground',
+              )}
+            >
+              {item.shortLabel}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Signature Verdict Surface */}
+      <div className="mt-4 rounded-card border-y border-r border-l-4 border-border/80 border-l-accent bg-verdict-surface p-4 sm:p-5">
+        <div className="flex items-center justify-between gap-3 border-b border-border/50 pb-3">
+          <div className="flex items-center gap-2">
+            <AiMark className="size-4 text-accent" />
+            <span className="font-heading text-sm font-semibold text-foreground">
+              Verdict
             </span>
           </div>
-          <Badge
-            variant="outline"
-            className="gap-1 border-primary/30 text-xs font-normal text-primary"
-          >
-            <ShieldCheck
-              className="size-3"
-              strokeWidth={1.5}
-              aria-hidden="true"
-            />
-            Audited hardware specs
-          </Badge>
+
+          <div className="flex items-center gap-2">
+            <span className="text-xs text-muted-foreground">Fit</span>
+            <div className="h-1.5 w-16 overflow-hidden rounded-full bg-border">
+              <div
+                className="h-full rounded-full bg-accent transition-all duration-200"
+                style={{ width: `${active.fitScore}%` }}
+              />
+            </div>
+            <span className="font-mono text-xs font-bold text-foreground tabular-nums">
+              {active.fitScore}%
+            </span>
+          </div>
         </div>
 
-        {/* Showcase content: Verdict signature demo */}
-        <div className="grid grid-cols-1 gap-6 p-4 sm:p-6 lg:grid-cols-12 lg:gap-8 lg:p-8">
-          {/* Left side: Interactive finalist selector */}
-          <div className="flex flex-col justify-between space-y-4 lg:col-span-5">
-            <div>
-              <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-                <Scale
-                  className="size-3.5 text-primary"
-                  strokeWidth={1.5}
-                  aria-hidden="true"
-                />
-                <span>Active comparison · 3 finalists (click to inspect)</span>
-              </div>
-              <h2 className="mt-1.5 font-heading text-xl font-semibold text-foreground">
-                Laptops for 4K video editing &amp; travel
-              </h2>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Evaluated across 18 normalized specifications under a ₹1,00,000
-                budget cap.
-              </p>
-            </div>
+        <div className="mt-3.5">
+          <h2 className="font-heading text-base leading-snug font-bold text-foreground sm:text-lg">
+            {active.headline}
+          </h2>
+          <p className="mt-1 text-xs text-muted-foreground">{active.specs}</p>
+          <p className="mt-2 text-xs leading-relaxed text-muted-foreground sm:text-sm">
+            {active.summary}
+          </p>
+        </div>
 
-            <div
-              className="space-y-2.5"
-              role="group"
-              aria-label="Preview finalist verdicts"
-            >
-              {VERDICT_FINALISTS.map((item) => {
-                const isSelected = item.id === activeFinalist.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    aria-pressed={isSelected}
-                    onClick={() => setSelectedId(item.id)}
-                    className={cn(
-                      'flex w-full cursor-pointer items-center justify-between gap-2 rounded-control border p-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
-                      isSelected
-                        ? 'border-primary/50 bg-primary/5'
-                        : 'border-border/70 bg-card hover:border-primary/30 hover:bg-muted/40',
-                    )}
-                  >
-                    <div className="flex min-w-0 items-center gap-3">
-                      <div
-                        className={cn(
-                          'flex size-9 shrink-0 items-center justify-center rounded-md text-sm font-semibold',
-                          isSelected
-                            ? 'bg-primary text-primary-foreground'
-                            : 'bg-muted text-muted-foreground',
-                        )}
-                      >
-                        {item.rank}
-                      </div>
-                      <div className="min-w-0">
-                        <div className="truncate text-sm font-semibold text-foreground">
-                          {item.name}
-                        </div>
-                        <div className="truncate text-xs text-muted-foreground">
-                          {item.specs}
-                        </div>
-                      </div>
-                    </div>
-                    <Badge
-                      variant={isSelected ? 'default' : 'outline'}
-                      className={cn(
-                        'shrink-0 tabular-nums',
-                        isSelected
-                          ? 'bg-positive/15 font-semibold text-positive hover:bg-positive/15'
-                          : 'text-muted-foreground',
-                      )}
-                    >
-                      {item.fitScore}% Fit
-                    </Badge>
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="flex items-center gap-2 pt-1 text-xs text-muted-foreground">
-              <CheckCircle2
-                className="size-4 shrink-0 text-positive"
-                strokeWidth={1.5}
+        <ul className="mt-3.5 space-y-2 text-xs text-foreground">
+          {active.whyItFits.map((point) => (
+            <li key={point} className="flex items-start gap-2">
+              <Check
+                className="mt-0.5 size-3.5 shrink-0 text-positive"
+                strokeWidth={2.2}
                 aria-hidden="true"
               />
-              <span>All finalists verified within target budget</span>
-            </div>
-          </div>
+              <span>{point}</span>
+            </li>
+          ))}
+          <li className="flex items-start gap-2 text-muted-foreground">
+            <Minus
+              className="mt-0.5 size-3.5 shrink-0 text-negative"
+              strokeWidth={2.2}
+              aria-hidden="true"
+            />
+            <span>{active.tradeoff}</span>
+          </li>
+        </ul>
 
-          {/* Right side: Pickwise Signature Verdict Card */}
-          <div className="flex flex-col justify-between rounded-card border-y border-r border-l-4 border-border/80 border-l-accent bg-verdict-surface p-5 sm:p-6 lg:col-span-7">
-            <div>
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/40 pb-3">
-                <div className="flex items-center gap-2">
-                  <AiMark className="size-4 text-accent" />
-                  <span className="font-heading text-sm font-semibold text-foreground">
-                    Verdict &amp; Fit Analysis
-                  </span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="text-xs text-muted-foreground">Fit</span>
-                  <div className="flex items-center gap-1.5">
-                    <div className="h-2 w-20 overflow-hidden rounded-full bg-border">
-                      <div
-                        className="h-full rounded-full bg-accent transition-all duration-200"
-                        style={{ width: `${activeFinalist.fitScore}%` }}
-                      />
-                    </div>
-                    <span className="font-mono text-xs font-bold text-foreground tabular-nums">
-                      {activeFinalist.fitScore}%
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-4">
-                <h3 className="font-heading text-lg font-bold text-foreground">
-                  {activeFinalist.headline}
-                </h3>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  {activeFinalist.summary}
-                </p>
-              </div>
-
-              <div className="mt-4 space-y-2">
-                <div className="text-xs font-semibold text-foreground">
-                  Why it fits
-                </div>
-                <ul className="space-y-1.5 text-xs text-foreground sm:text-sm">
-                  {activeFinalist.whyItFits.map((point) => (
-                    <li key={point.label} className="flex items-start gap-2">
-                      <Check
-                        className="mt-0.5 size-4 shrink-0 text-positive"
-                        strokeWidth={2}
-                        aria-hidden="true"
-                      />
-                      <span>
-                        <strong>{point.label}:</strong> {point.detail}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="mt-4 space-y-2">
-                <div className="text-xs font-semibold text-foreground">
-                  Trade-offs to know
-                </div>
-                <ul className="space-y-1.5 text-xs text-muted-foreground sm:text-sm">
-                  {activeFinalist.tradeoffs.map((tradeoff) => (
-                    <li key={tradeoff} className="flex items-start gap-2">
-                      <Minus
-                        className="mt-0.5 size-4 shrink-0 text-destructive"
-                        strokeWidth={2}
-                        aria-hidden="true"
-                      />
-                      <span>{tradeoff}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-border/40 pt-3 text-xs text-muted-foreground">
-              <span>{activeFinalist.sourceNote}</span>
-              <div className="flex items-center gap-2">
-                <Button
-                  asChild
-                  variant="ghost"
-                  size="sm"
-                  className="h-8 rounded-control"
-                >
-                  <Link to="/products?category=laptops">Browse laptops</Link>
-                </Button>
-                <Button asChild size="sm" className="h-8 rounded-control">
-                  <Link to="/compare">
-                    Open Compare
-                    <ArrowRight className="size-3.5" aria-hidden="true" />
-                  </Link>
-                </Button>
-              </div>
-            </div>
-          </div>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border/50 pt-3">
+          <span className="text-[11px] text-muted-foreground">
+            {active.sourceNote}
+          </span>
+          <Button asChild size="xs" className="rounded-control">
+            <Link to="/compare">
+              Compare all 3
+              <ArrowRight className="size-3" aria-hidden="true" />
+            </Link>
+          </Button>
         </div>
       </div>
     </div>

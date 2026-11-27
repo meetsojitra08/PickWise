@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { History, Sparkles } from 'lucide-react';
+import { History } from 'lucide-react';
 import { useSearchParams } from 'react-router';
 import { QuotaMeter } from '@/components/shared/QuotaMeter';
+import { AiMark } from '@/components/shared/VerdictPanel';
 import { Button } from '@/components/ui/button';
 import {
   Sheet,
@@ -246,115 +247,102 @@ export function AssistantPage() {
   }, []);
 
   return (
-    <div className="flex h-full w-full flex-col overflow-hidden bg-background">
-      {/* Top Bar with Assistant Brand & Quota */}
-      <header className="flex min-h-14 shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border/80 bg-card px-3 py-2 sm:flex-nowrap sm:px-6 sm:py-0">
-        <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
-          <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-2xs">
-            <Sparkles className="size-4" />
-          </div>
-          <div className="min-w-0">
-            <h1 className="truncate font-heading text-sm font-bold tracking-tight text-foreground sm:text-base">
+    <div className="flex h-full w-full overflow-hidden bg-background">
+      {/* Desktop Sidebar: Full-height Chat History */}
+      <div className="hidden w-72 shrink-0 border-r border-border/80 bg-card/50 p-3.5 md:flex md:flex-col overflow-hidden">
+        <AssistantConversationList
+          conversations={conversations}
+          activeConversationId={activeConversationId}
+          onSelectConversation={handleSelectConversation}
+          onNewConversation={handleNewConversation}
+          onDeleteConversation={handleDeleteConversation}
+          isLoading={isConversationsLoading}
+          isError={isConversationsError}
+          onRetry={() => void refetchConversations()}
+        />
+      </div>
+
+      {/* Right Main Column: Compact Top Strip + Thread + Floating Composer */}
+      <div className="flex min-w-0 flex-1 flex-col overflow-hidden bg-background">
+        {/* Compact Workspace Bar */}
+        <header className="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-border/60 px-4 sm:px-6">
+          <div className="flex min-w-0 items-center gap-2.5">
+            {/* Mobile conversation history button */}
+            <Sheet open={mobileDrawerOpen} onOpenChange={setMobileDrawerOpen}>
+              <SheetTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="min-h-9 gap-1.5 rounded-control text-xs md:hidden"
+                >
+                  <History className="size-3.5" />
+                  <span>History</span>
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="left" className="w-[min(20rem,88vw)] p-4">
+                <SheetHeader className="pb-3 text-left">
+                  <SheetTitle className="font-heading text-base font-bold">
+                    Conversations
+                  </SheetTitle>
+                </SheetHeader>
+                <AssistantConversationList
+                  conversations={conversations}
+                  activeConversationId={activeConversationId}
+                  onSelectConversation={handleSelectConversation}
+                  onNewConversation={handleNewConversation}
+                  onDeleteConversation={handleDeleteConversation}
+                  isLoading={isConversationsLoading}
+                  isError={isConversationsError}
+                  onRetry={() => void refetchConversations()}
+                />
+              </SheetContent>
+            </Sheet>
+
+            <AiMark className="hidden size-4 text-accent sm:block" />
+            <h1 className="truncate font-heading text-sm font-semibold tracking-tight text-foreground">
               Shopping Assistant
             </h1>
-            <p className="hidden text-[11px] text-muted-foreground sm:block">
-              Personalized recommendations grounded in real catalog products and
-              verified specs
-            </p>
           </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          {/* Mobile conversation history button */}
-          <Sheet open={mobileDrawerOpen} onOpenChange={setMobileDrawerOpen}>
-            <SheetTrigger asChild>
-              <Button
-                variant="outline"
-                size="sm"
-                className="min-h-10 gap-1.5 rounded-full text-xs sm:h-8 md:hidden"
-              >
-                <History className="size-3.5" />
-                <span>History</span>
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="left" className="w-[min(20rem,88vw)] p-4">
-              <SheetHeader className="text-left pb-3">
-                <SheetTitle className="font-heading text-base font-bold">
-                  Conversations
-                </SheetTitle>
-              </SheetHeader>
-              <AssistantConversationList
-                conversations={conversations}
-                activeConversationId={activeConversationId}
-                onSelectConversation={handleSelectConversation}
-                onNewConversation={handleNewConversation}
-                onDeleteConversation={handleDeleteConversation}
-                isLoading={isConversationsLoading}
-                isError={isConversationsError}
-                onRetry={() => void refetchConversations()}
-              />
-            </SheetContent>
-          </Sheet>
 
           <QuotaMeter quota={quota} isLoading={isQuotaLoading} />
-        </div>
-      </header>
+        </header>
 
-      {/* Main Two-Pane Workspace */}
-      <div className="flex flex-1 overflow-hidden">
-        {/* Desktop Sidebar: Chat History */}
-        <div className="hidden w-72 shrink-0 border-r border-border/80 bg-card/60 p-3.5 md:flex md:flex-col overflow-hidden">
-          <AssistantConversationList
-            conversations={conversations}
-            activeConversationId={activeConversationId}
-            onSelectConversation={handleSelectConversation}
-            onNewConversation={handleNewConversation}
-            onDeleteConversation={handleDeleteConversation}
-            isLoading={isConversationsLoading}
-            isError={isConversationsError}
-            onRetry={() => void refetchConversations()}
-          />
-        </div>
+        <AssistantThread
+          messages={activeConversation?.messages ?? []}
+          isLoadingConversation={isConversationLoading}
+          isConversationError={isConversationError}
+          onRetryConversation={() => void refetchConversation()}
+          onNewChat={handleNewConversation}
+          isSendingMessage={isSending}
+          sendError={
+            sendMessageMutation.error ??
+            createConversationMutation.error ??
+            null
+          }
+          onRetry={
+            lastFailedPayload
+              ? () => void handleSendMessage(lastFailedPayload)
+              : undefined
+          }
+          onSelectPrompt={handlePromptSelect}
+          isQuotaExhausted={isQuotaExhausted}
+          className="flex-1"
+        />
 
-        {/* Right Main Column: Thread + Floating/Docked Input Bar */}
-        <div className="flex min-w-0 flex-1 flex-col overflow-hidden bg-background">
-          <AssistantThread
-            messages={activeConversation?.messages ?? []}
-            isLoadingConversation={isConversationLoading}
-            isConversationError={isConversationError}
-            onRetryConversation={() => void refetchConversation()}
-            onNewChat={handleNewConversation}
-            isSendingMessage={isSending}
-            sendError={
-              sendMessageMutation.error ??
-              createConversationMutation.error ??
-              null
-            }
-            onRetry={
-              lastFailedPayload
-                ? () => void handleSendMessage(lastFailedPayload)
-                : undefined
-            }
-            onSelectPrompt={handlePromptSelect}
-            isQuotaExhausted={isQuotaExhausted}
-            className="flex-1"
-          />
-
-          {/* Bottom Docked Input Form */}
-          <div className="shrink-0 border-t border-border/70 bg-card/80 backdrop-blur-md px-4 py-3 sm:px-6">
-            <div className="mx-auto w-full max-w-4xl">
-              <AssistantInputForm
-                onSubmit={(payload) => void handleSendMessage(payload)}
-                isPending={isSending}
-                isQuotaExhausted={isQuotaExhausted}
-                initialPrompt={
-                  quota && quota.remaining <= 0 ? initialPromptText : ''
-                }
-                initialCategory={resolvedCategory}
-                initialBudget={resolvedBudget}
-                hasPreferencesApplied={isUsingSavedPreferences}
-              />
-            </div>
+        {/* Bottom Floating Composer */}
+        <div className="shrink-0 px-4 pt-2 pb-4 sm:px-6 sm:pb-5">
+          <div className="mx-auto w-full max-w-3xl">
+            <AssistantInputForm
+              onSubmit={(payload) => void handleSendMessage(payload)}
+              isPending={isSending}
+              isQuotaExhausted={isQuotaExhausted}
+              initialPrompt={
+                quota && quota.remaining <= 0 ? initialPromptText : ''
+              }
+              initialCategory={resolvedCategory}
+              initialBudget={resolvedBudget}
+              hasPreferencesApplied={isUsingSavedPreferences}
+            />
           </div>
         </div>
       </div>

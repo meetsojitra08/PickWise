@@ -74,7 +74,7 @@ export function ProductCard({
       >
         <div className="flex flex-col gap-3">
           <div className="px-4">
-            <div className="relative aspect-4/3 w-full overflow-hidden rounded-media border border-border/70 bg-muted/40">
+            <div className="relative aspect-4/3 w-full overflow-hidden rounded-media border border-border/70 bg-muted/40 dark:border-border dark:after:pointer-events-none dark:after:absolute dark:after:inset-0 dark:after:bg-black/10">
               {showImage ? (
                 <img
                   src={imageUrl}
@@ -84,7 +84,7 @@ export function ProductCard({
                   loading="lazy"
                   decoding="async"
                   onError={() => setFailedImageUrl(imageUrl)}
-                  className="size-full object-cover"
+                  className="size-full object-cover dark:brightness-[0.84] dark:contrast-[1.06]"
                 />
               ) : (
                 <div className="flex size-full flex-col items-center justify-center gap-2 bg-muted/60 px-4 text-center text-muted-foreground">

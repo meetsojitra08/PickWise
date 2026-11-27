@@ -83,7 +83,7 @@ export function TopValuePicksSection() {
         <div
           role="tablist"
           aria-label="Filter top value picks by category"
-          className="flex w-full flex-wrap gap-1 rounded-card border border-border/80 bg-card p-1 lg:w-auto lg:rounded-full"
+          className="flex w-full shrink-0 flex-wrap gap-1 rounded-card border border-border/80 bg-card p-1 lg:w-auto lg:rounded-full"
         >
           {SHOWCASE_TABS.map((tab) => {
             const isSelected = activeCategoryTab === tab.id;

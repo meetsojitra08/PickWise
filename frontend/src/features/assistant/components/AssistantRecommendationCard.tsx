@@ -102,7 +102,7 @@ export function AssistantRecommendationCard({
 
           {/* Product Hero: Image + Details */}
           <div className="mt-3 flex items-start gap-3 sm:gap-3.5">
-            <div className="relative size-16 shrink-0 overflow-hidden rounded-xl border border-border/80 bg-muted/40 shadow-2xs sm:size-20">
+            <div className="relative size-16 shrink-0 overflow-hidden rounded-xl border border-border/80 bg-muted/40 shadow-2xs sm:size-20 dark:after:pointer-events-none dark:after:absolute dark:after:inset-0 dark:after:bg-black/10">
               {showImage ? (
                 <img
                   src={imageUrl}
@@ -110,7 +110,7 @@ export function AssistantRecommendationCard({
                   width={80}
                   height={80}
                   onError={() => setImageError(true)}
-                  className="size-full object-cover transition-transform group-hover:scale-105"
+                  className="size-full object-cover transition-transform group-hover:scale-105 dark:brightness-[0.84] dark:contrast-[1.06]"
                 />
               ) : (
                 <div className="flex size-full items-center justify-center text-muted-foreground">

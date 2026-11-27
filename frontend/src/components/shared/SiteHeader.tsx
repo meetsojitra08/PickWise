@@ -20,7 +20,7 @@ function desktopNavLinkClass({ isActive }: { isActive: boolean }): string {
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-card">
+    <header className="sticky top-0 z-40 border-b border-border/80 bg-card/85 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6">
         <div className="flex min-w-0 items-center gap-4 sm:gap-6">
           <PickwiseLogo />

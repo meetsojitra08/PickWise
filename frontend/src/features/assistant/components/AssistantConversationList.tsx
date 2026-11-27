@@ -39,14 +39,14 @@ export function AssistantConversationList({
       className={cn('flex h-full flex-col gap-3', className)}
     >
       {/* Header with New Chat Button */}
-      <div className="flex items-center justify-between pb-2 border-b border-border/60">
+      <div className="flex items-center justify-between border-b border-border/60 pb-2.5">
         <div className="flex items-center gap-1.5">
-          <MessageSquare className="size-4 text-primary" />
-          <h2 className="font-heading text-sm font-bold text-foreground">
+          <MessageSquare className="size-3.5 text-muted-foreground" />
+          <h2 className="font-heading text-xs font-semibold tracking-wide text-muted-foreground uppercase">
             Conversations
           </h2>
           {conversations.length > 0 && (
-            <span className="rounded-full bg-muted px-1.5 py-0.2 text-[10px] font-semibold text-muted-foreground tabular-nums">
+            <span className="rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground tabular-nums">
               {conversations.length}
             </span>
           )}
@@ -54,10 +54,10 @@ export function AssistantConversationList({
 
         <Button
           type="button"
-          size="sm"
+          size="xs"
           variant="outline"
           onClick={onNewConversation}
-          className="h-7 gap-1 rounded-full px-2.5 text-xs font-semibold hover:border-primary/50 hover:bg-primary/5 hover:text-primary transition-all"
+          className="h-7 gap-1 rounded-control px-2.5 text-xs font-medium"
         >
           <Plus className="size-3.5" aria-hidden="true" />
           <span>New chat</span>
@@ -130,9 +130,9 @@ export function AssistantConversationList({
               <div
                 key={conv.id}
                 className={cn(
-                  'group flex items-center justify-between gap-2 rounded-xl p-2 px-2.5 text-left text-xs transition-all',
+                  'group flex items-center justify-between gap-2 rounded-control px-2.5 py-2 text-left text-xs transition-colors',
                   isActive
-                    ? 'border-l-3 border-primary bg-primary/10 font-semibold text-primary shadow-2xs'
+                    ? 'bg-muted font-medium text-foreground'
                     : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground',
                 )}
               >
