@@ -44,3 +44,18 @@ async def test_not_found_error_envelope():
         data = response.json()
         assert "error" in data
         assert data["error"]["code"] == "not_found"
+
+
+@pytest.mark.asyncio
+async def test_storage_static_files_served():
+    from app.db.generate_media import ensure_media_assets
+
+    ensure_media_assets()
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        product_res = await client.get("/storage/products/lg-gram-16-pro-1.webp")
+        assert product_res.status_code == 200
+        assert product_res.headers.get("content-type", "").startswith("image/webp")
+
+        brand_res = await client.get("/storage/brands/apple.svg")
+        assert brand_res.status_code == 200
+        assert "svg" in brand_res.headers.get("content-type", "")

@@ -6,6 +6,7 @@ from pathlib import Path
 from sqlalchemy import select
 
 from app.core.security import generate_share_token, hash_password
+from app.db.generate_media import ensure_media_assets
 from app.db.init_db import init_database
 from app.db.session import AsyncSessionLocal
 from app.models import (
@@ -50,6 +51,11 @@ def round_historical_rupees(raw_rupees: int, current_rupees: int) -> int:
 async def seed_all():
     print("Initializing database...")
     await init_database()
+
+    print("Ensuring seeded media assets exist...")
+    created_media = ensure_media_assets()
+    if created_media:
+        print(f"Generated {created_media} missing media assets.")
 
     seed_file = Path(__file__).parent / "seeds" / "seed_data.json"
     if not seed_file.exists():

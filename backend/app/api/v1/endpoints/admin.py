@@ -1,4 +1,3 @@
-import os
 import shutil
 import uuid
 from typing import Any
@@ -307,10 +306,12 @@ async def upload_product_image(
     db: AsyncSession = Depends(get_db),
 ):
     # Save file to storage/public/products
-    storage_dir = os.path.join("storage", "public", "products")
-    os.makedirs(storage_dir, exist_ok=True)
+    from app.db.generate_media import PUBLIC_STORAGE_DIR
+
+    storage_dir = PUBLIC_STORAGE_DIR / "products"
+    storage_dir.mkdir(parents=True, exist_ok=True)
     filename = f"{uuid.uuid4().hex}_{file.filename}"
-    filepath = os.path.join(storage_dir, filename)
+    filepath = storage_dir / filename
 
     with open(filepath, "wb") as buffer:
         shutil.copyfileobj(file.file, buffer)

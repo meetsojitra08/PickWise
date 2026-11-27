@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.api.v1.router import api_v1_router
@@ -16,11 +17,14 @@ from app.core.exceptions import (
 )
 from app.core.middleware import CsrfMiddleware, RequestIdMiddleware
 from app.core.security import generate_csrf_token
+from app.db.generate_media import PUBLIC_STORAGE_DIR, ensure_media_assets
 from app.db.session import engine
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    PUBLIC_STORAGE_DIR.mkdir(parents=True, exist_ok=True)
+    ensure_media_assets(PUBLIC_STORAGE_DIR)
     yield
     # Cleanup database engine connections on shutdown
     await engine.dispose()
@@ -86,3 +90,7 @@ async def up_check():
 
 # Mount API V1 routes
 app.include_router(api_v1_router, prefix="/api/v1")
+
+# Mount public storage files (product photos, brand/category assets)
+PUBLIC_STORAGE_DIR.mkdir(parents=True, exist_ok=True)
+app.mount("/storage", StaticFiles(directory=str(PUBLIC_STORAGE_DIR)), name="storage")
