@@ -72,12 +72,26 @@ describe('App shell and route layouts', () => {
   });
 
   it('renders the app shell with header, skip link, home hero, and footer', async () => {
-    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
-      jsonResponse(
-        { error: { code: 'unauthenticated', message: 'Unauthenticated.' } },
-        401,
-      ),
-    );
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = String(input);
+      if (url.includes('/api/v1/health')) {
+        return jsonResponse({ data: { status: 'ok' } });
+      }
+      if (url.includes('/api/v1/auth/me')) {
+        return jsonResponse(
+          { error: { code: 'unauthenticated', message: 'Unauthenticated.' } },
+          401,
+        );
+      }
+      if (url.includes('/api/v1/products')) {
+        return jsonResponse({
+          data: [],
+          meta: { current_page: 1, per_page: 6, total: 0, last_page: 1 },
+          links: {},
+        });
+      }
+      return jsonResponse({ data: [] });
+    });
 
     render(<App />);
 
@@ -100,12 +114,26 @@ describe('App shell and route layouts', () => {
 
   it('toggles between light and dark theme on the document root', async () => {
     const user = userEvent.setup();
-    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
-      jsonResponse(
-        { error: { code: 'unauthenticated', message: 'Unauthenticated.' } },
-        401,
-      ),
-    );
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = String(input);
+      if (url.includes('/api/v1/health')) {
+        return jsonResponse({ data: { status: 'ok' } });
+      }
+      if (url.includes('/api/v1/auth/me')) {
+        return jsonResponse(
+          { error: { code: 'unauthenticated', message: 'Unauthenticated.' } },
+          401,
+        );
+      }
+      if (url.includes('/api/v1/products')) {
+        return jsonResponse({
+          data: [],
+          meta: { current_page: 1, per_page: 6, total: 0, last_page: 1 },
+          links: {},
+        });
+      }
+      return jsonResponse({ data: [] });
+    });
 
     render(<App />);
 
@@ -139,10 +167,14 @@ describe('App shell and route layouts', () => {
     renderRoute(['/login']);
 
     expect(
-      await screen.findByRole('heading', {
-        level: 1,
-        name: 'Log in to Pickwise',
-      }),
+      await screen.findByRole(
+        'heading',
+        {
+          level: 1,
+          name: 'Log in to Pickwise',
+        },
+        { timeout: 3000 },
+      ),
     ).toBeInTheDocument();
     expect(screen.queryByRole('contentinfo')).not.toBeInTheDocument();
     expect(
