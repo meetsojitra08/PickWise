@@ -312,6 +312,162 @@ def render_badge_svg(dest: Path, *, title: str, subtitle: str, accent_hex: str =
     dest.write_text(svg, encoding="utf-8")
 
 
+def _svg_device_artwork(category_slug: str, accent_hex: str, *, overview: bool) -> str:
+    if category_slug == "smartphones":
+        if overview:
+            return (
+                '<rect x="278" y="108" width="176" height="332" rx="28" '
+                'fill="#1F2933" stroke="#334150" stroke-width="3"/>'
+                '<rect x="290" y="120" width="152" height="308" rx="20" fill="#101822"/>'
+                f'<rect x="304" y="150" width="124" height="156" rx="14" fill="{accent_hex}"/>'
+                '<circle cx="366" cy="228" r="34" fill="#3FB6AE"/>'
+                '<rect x="380" y="130" width="160" height="316" rx="28" '
+                'fill="#2A3642" stroke="#334150" stroke-width="3"/>'
+                '<rect x="402" y="154" width="66" height="72" rx="14" fill="#101822"/>'
+                '<circle cx="422" cy="176" r="11" fill="#334150"/>'
+                '<circle cx="448" cy="176" r="11" fill="#334150"/>'
+                '<circle cx="422" cy="204" r="11" fill="#F2B134"/>'
+            )
+        return (
+            '<rect x="302" y="102" width="196" height="362" rx="32" '
+            'fill="#1F2933" stroke="#334150" stroke-width="3"/>'
+            '<rect x="312" y="112" width="176" height="342" rx="24" fill="#101822"/>'
+            f'<rect x="326" y="146" width="148" height="180" rx="16" fill="{accent_hex}"/>'
+            '<circle cx="400" cy="226" r="46" fill="#3FB6AE"/>'
+            '<circle cx="400" cy="226" r="24" fill="#F2B134"/>'
+            '<rect x="326" y="342" width="148" height="44" rx="10" fill="#1C2734"/>'
+            '<rect x="326" y="398" width="98" height="32" rx="10" fill="#1C2734"/>'
+            '<rect x="432" y="398" width="42" height="32" rx="10" fill="#F2B134"/>'
+            '<rect x="374" y="122" width="52" height="12" rx="6" fill="#0A0E14"/>'
+        )
+    if category_slug == "headphones":
+        if overview:
+            return (
+                '<path d="M235 285 C235 165 565 165 565 285" '
+                'stroke="#1F2933" stroke-width="22" stroke-linecap="round"/>'
+                f'<path d="M245 280 C245 178 555 178 555 280" '
+                f'stroke="{accent_hex}" stroke-width="8" stroke-linecap="round"/>'
+                '<rect x="208" y="275" width="76" height="150" rx="36" '
+                'fill="#1F2933" stroke="#334150" stroke-width="3"/>'
+                '<rect x="516" y="275" width="76" height="150" rx="36" '
+                'fill="#1F2933" stroke="#334150" stroke-width="3"/>'
+                '<circle cx="246" cy="348" r="22" stroke="#F2B134" stroke-width="3"/>'
+                '<circle cx="554" cy="348" r="22" stroke="#F2B134" stroke-width="3"/>'
+                '<rect x="334" y="366" width="132" height="72" rx="24" '
+                'fill="#334150" stroke="#1F2933" stroke-width="3"/>'
+                '<circle cx="400" cy="402" r="10" fill="#3FB6AE"/>'
+            )
+        return (
+            '<path d="M252 290 C252 145 548 145 548 290" '
+            'stroke="#1F2933" stroke-width="22" stroke-linecap="round"/>'
+            f'<path d="M262 285 C262 160 538 160 538 285" '
+            f'stroke="{accent_hex}" stroke-width="8" stroke-linecap="round"/>'
+            '<rect x="224" y="288" width="70" height="146" rx="34" '
+            'fill="#1F2933" stroke="#334150" stroke-width="3"/>'
+            f'<rect x="268" y="298" width="36" height="126" rx="18" fill="{accent_hex}"/>'
+            '<rect x="506" y="288" width="70" height="146" rx="34" '
+            'fill="#1F2933" stroke="#334150" stroke-width="3"/>'
+            f'<rect x="496" y="298" width="36" height="126" rx="18" fill="{accent_hex}"/>'
+            '<circle cx="254" cy="354" r="18" stroke="#F2B134" stroke-width="3"/>'
+            '<circle cx="546" cy="354" r="18" stroke="#F2B134" stroke-width="3"/>'
+        )
+    if category_slug == "monitors":
+        return (
+            '<rect x="168" y="114" width="464" height="274" rx="14" '
+            'fill="#1F2933" stroke="#334150" stroke-width="3"/>'
+            '<rect x="182" y="128" width="436" height="244" rx="6" fill="#101822"/>'
+            f'<rect x="206" y="152" width="206" height="196" rx="8" fill="{accent_hex}"/>'
+            '<rect x="428" y="152" width="166" height="90" rx="8" fill="#1C2734"/>'
+            '<rect x="428" y="256" width="166" height="92" rx="8" fill="#1C2734"/>'
+            '<circle cx="310" cy="242" r="36" fill="#F2B134"/>'
+            '<rect x="382" y="388" width="36" height="50" fill="#334150"/>'
+            '<rect x="310" y="434" width="180" height="18" rx="8" fill="#1F2933"/>'
+        )
+    if category_slug == "keyboards":
+        return (
+            '<rect x="156" y="178" width="488" height="214" rx="18" '
+            'fill="#1F2933" stroke="#334150" stroke-width="3"/>'
+            '<rect x="170" y="192" width="460" height="186" rx="10" fill="#151D26"/>'
+            '<rect x="184" y="206" width="34" height="30" rx="5" fill="#F2B134"/>'
+            '<rect x="224" y="206" width="340" height="30" rx="5" fill="#334150"/>'
+            f'<rect x="570" y="206" width="44" height="30" rx="5" fill="{accent_hex}"/>'
+            '<rect x="184" y="244" width="430" height="30" rx="5" fill="#334150"/>'
+            '<rect x="184" y="282" width="380" height="30" rx="5" fill="#334150"/>'
+            '<rect x="570" y="282" width="44" height="30" rx="5" fill="#3FB6AE"/>'
+            '<rect x="260" y="324" width="240" height="32" rx="6" fill="#334150"/>'
+            '<circle cx="606" cy="220" r="14" fill="#3FB6AE" stroke="#FFFFFF" stroke-width="2"/>'
+        )
+    if category_slug == "smartwatches":
+        return (
+            '<rect x="344" y="102" width="112" height="86" rx="16" fill="#334150"/>'
+            '<rect x="344" y="376" width="112" height="86" rx="16" fill="#334150"/>'
+            '<rect x="310" y="168" width="180" height="228" rx="44" '
+            'fill="#1F2933" stroke="#334150" stroke-width="4"/>'
+            '<rect x="326" y="184" width="148" height="196" rx="34" fill="#101822"/>'
+            '<rect x="490" y="232" width="16" height="36" rx="5" fill="#F2B134"/>'
+            f'<circle cx="400" cy="272" r="46" stroke="{accent_hex}" stroke-width="10"/>'
+            '<circle cx="400" cy="272" r="32" stroke="#3FB6AE" stroke-width="9"/>'
+            '<circle cx="400" cy="272" r="18" stroke="#F2B134" stroke-width="8"/>'
+            '<rect x="354" y="338" width="92" height="18" rx="6" fill="#1C2734"/>'
+        )
+    # Default: laptops
+    return (
+        '<rect x="188" y="118" width="424" height="258" rx="16" '
+        'fill="#1F2933" stroke="#334150" stroke-width="3"/>'
+        '<rect x="202" y="132" width="396" height="228" rx="8" fill="#101822"/>'
+        f'<polygon points="202,360 202,260 380,220 598,285 598,360" fill="{accent_hex}"/>'
+        '<circle cx="548" cy="178" r="26" fill="#F2B134"/>'
+        '<circle cx="400" cy="126" r="4" fill="#5B6773"/>'
+        '<polygon points="188,376 612,376 648,454 152,454" '
+        'fill="#334150" stroke="#1F2933" stroke-width="2"/>'
+        '<rect x="346" y="425" width="108" height="22" rx="4" fill="#485666"/>'
+    )
+
+
+def render_product_svg(
+    dest: Path,
+    *,
+    name: str,
+    slug: str,
+    brand_name: str,
+    category_slug: str,
+    view_label: str = "Front View",
+    overview: bool = False,
+) -> None:
+    accent = _variant_accent(slug, category_slug)
+    accent_hex = f"#{accent[0]:02x}{accent[1]:02x}{accent[2]:02x}"
+    safe_brand = html.escape(brand_name)
+    safe_view = html.escape(view_label)
+    display_name = name if len(name) <= 44 else f"{name[:41]}..."
+    safe_name = html.escape(display_name)
+    artwork = _svg_device_artwork(category_slug, accent_hex, overview=overview)
+
+    svg = (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">'
+        "<defs>"
+        '<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">'
+        '<stop offset="0%" stop-color="#F6F7F5"/>'
+        '<stop offset="100%" stop-color="#EAEEEC"/>'
+        "</linearGradient>"
+        "</defs>"
+        '<rect width="800" height="600" fill="url(#bg)"/>'
+        '<rect x="18" y="18" width="764" height="564" rx="24" stroke="#DEE4E0" stroke-width="2"/>'
+        '<ellipse cx="400" cy="466" rx="190" ry="20" fill="#DAE0DC"/>'
+        '<rect x="42" y="38" width="128" height="32" rx="16" fill="#FFFFFF" stroke="#DEE4E0"/>'
+        '<text x="106" y="59" text-anchor="middle" font-family="system-ui,sans-serif" '
+        f'font-size="14" font-weight="700" fill="#5B6773">{safe_brand}</text>'
+        '<rect x="630" y="38" width="128" height="32" rx="16" fill="#FFFFFF" stroke="#DEE4E0"/>'
+        '<text x="694" y="59" text-anchor="middle" font-family="system-ui,sans-serif" '
+        f'font-size="14" font-weight="700" fill="#5B6773">{safe_view}</text>'
+        f"{artwork}"
+        '<text x="400" y="536" text-anchor="middle" font-family="system-ui,sans-serif" '
+        f'font-size="22" font-weight="700" fill="#17212B">{safe_name}</text>'
+        "</svg>\n"
+    )
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_text(svg, encoding="utf-8")
+
+
 def ensure_media_assets(
     storage_dir: Path = PUBLIC_STORAGE_DIR,
     seed_file: Path = SEED_FILE,
@@ -355,14 +511,40 @@ def ensure_media_assets(
             name = str(p["name"])
             brand_slug = str(p.get("brand_slug", ""))
             brand_name = brand_names.get(brand_slug, brand_slug.replace("-", " ").title())
-            target = products_dir / f"{slug}-1.webp"
-            if overwrite or not target.is_file():
+            webp_target = products_dir / f"{slug}-1.webp"
+            if overwrite or not webp_target.is_file():
                 render_product_image(
-                    target,
+                    webp_target,
                     name=name,
                     slug=slug,
                     brand_name=brand_name,
                     category_slug=cat_slug,
+                )
+                created += 1
+
+            front_svg_target = products_dir / slug / "front.svg"
+            if overwrite or not front_svg_target.is_file():
+                render_product_svg(
+                    front_svg_target,
+                    name=name,
+                    slug=slug,
+                    brand_name=brand_name,
+                    category_slug=cat_slug,
+                    view_label="Front View",
+                    overview=False,
+                )
+                created += 1
+
+            overview_svg_target = products_dir / slug / "overview.svg"
+            if overwrite or not overview_svg_target.is_file():
+                render_product_svg(
+                    overview_svg_target,
+                    name=name,
+                    slug=slug,
+                    brand_name=brand_name,
+                    category_slug=cat_slug,
+                    view_label="Overview",
+                    overview=True,
                 )
                 created += 1
 

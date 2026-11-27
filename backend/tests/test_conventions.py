@@ -56,6 +56,10 @@ async def test_storage_static_files_served():
         assert product_res.status_code == 200
         assert product_res.headers.get("content-type", "").startswith("image/webp")
 
+        legacy_svg_res = await client.get("/storage/products/lg-gram-16-pro/front.svg")
+        assert legacy_svg_res.status_code == 200
+        assert "svg" in legacy_svg_res.headers.get("content-type", "")
+
         brand_res = await client.get("/storage/brands/apple.svg")
         assert brand_res.status_code == 200
         assert "svg" in brand_res.headers.get("content-type", "")

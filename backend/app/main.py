@@ -1,3 +1,4 @@
+import mimetypes
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Response
@@ -90,6 +91,9 @@ async def up_check():
 
 # Mount API V1 routes
 app.include_router(api_v1_router, prefix="/api/v1")
+
+# Ensure .webp is registered on minimal Linux containers (e.g. Debian slim)
+mimetypes.add_type("image/webp", ".webp")
 
 # Mount public storage files (product photos, brand/category assets)
 PUBLIC_STORAGE_DIR.mkdir(parents=True, exist_ok=True)
