@@ -10,7 +10,7 @@ from app.db.session import get_db, get_redis_client
 router = APIRouter()
 
 
-@router.get("/health")
+@router.get("/health", response_model=None)
 async def health_check(db: AsyncSession = Depends(get_db)) -> JSONResponse | dict[str, Any]:
     database_ok = False
     redis_ok = False
