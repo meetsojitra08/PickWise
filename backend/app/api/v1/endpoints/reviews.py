@@ -22,7 +22,7 @@ async def list_product_reviews(
     per_page: int = Query(10, ge=1, le=50),
     current_user: User | None = Depends(get_optional_user),
     db: AsyncSession = Depends(get_db),
-):
+) -> ProductReviewsResponse:
     return await ReviewService.get_product_reviews(
         db=db,
         slug=slug,
@@ -42,7 +42,7 @@ async def create_product_review(
     payload: ReviewPayload,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
-):
+) -> ApiResponse[ReviewOut]:
     review = await ReviewService.create_review(
         db=db,
         slug=slug,
@@ -58,7 +58,7 @@ async def update_review(
     payload: ReviewPayload,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
-):
+) -> ApiResponse[ReviewOut]:
     review = await ReviewService.update_review(
         db=db,
         review_id=id,
@@ -73,7 +73,7 @@ async def delete_review(
     id: int,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
-):
+) -> Response:
     await ReviewService.delete_review(
         db=db,
         review_id=id,

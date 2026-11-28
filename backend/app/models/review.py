@@ -29,6 +29,7 @@ class Review(Base, TimestampMixin):
 
     product = relationship("Product", back_populates="reviews")
     user = relationship("User", back_populates="reviews", foreign_keys="[Review.user_id]")
+    moderator = relationship("User", foreign_keys="[Review.moderated_by]")
 
 
 class ReviewSummary(Base):

@@ -1,8 +1,7 @@
 import uuid
-from collections.abc import Callable
 
 from fastapi import Request, Response
-from starlette.middleware.base import BaseHTTPMiddleware
+from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
 from starlette.responses import JSONResponse
 
 from app.core.config import settings
@@ -18,7 +17,7 @@ EXEMPT_PATHS = {
 
 
 class RequestIdMiddleware(BaseHTTPMiddleware):
-    async def dispatch(self, request: Request, call_next: Callable) -> Response:
+    async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response:
         request_id = request.headers.get("X-Request-Id") or str(uuid.uuid4())
         request.state.request_id = request_id
 
@@ -28,7 +27,7 @@ class RequestIdMiddleware(BaseHTTPMiddleware):
 
 
 class CsrfMiddleware(BaseHTTPMiddleware):
-    async def dispatch(self, request: Request, call_next: Callable) -> Response:
+    async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response:
         if request.method in MUTATING_METHODS and request.url.path not in EXEMPT_PATHS:
             # If request contains a session cookie, enforce CSRF
             session_cookie = request.cookies.get(settings.SESSION_COOKIE_NAME)

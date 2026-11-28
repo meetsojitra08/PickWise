@@ -26,7 +26,7 @@ class Settings(BaseSettings):
     DB_USERNAME: str = "pickwise"
     DB_PASSWORD: str = "pickwise"
 
-    @computed_field
+    @computed_field  # type: ignore[prop-decorator]
     @property
     def ASYNC_DATABASE_URL(self) -> str:
         if self.DATABASE_URL:
@@ -73,7 +73,7 @@ class Settings(BaseSettings):
             f"{self.DB_HOST}:{self.DB_PORT}/{self.DB_DATABASE}"
         )
 
-    @computed_field
+    @computed_field  # type: ignore[prop-decorator]
     @property
     def SYNC_DATABASE_URL(self) -> str:
         if self.DATABASE_URL:

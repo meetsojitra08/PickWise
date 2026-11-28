@@ -305,7 +305,7 @@ class CatalogService:
                     )
                 )
             else:
-                opts_stmt = (
+                text_opts_stmt = (
                     select(ProductSpec.value_text, func.count(Product.id))
                     .join(Product, Product.id == ProductSpec.product_id)
                     .where(
@@ -318,7 +318,7 @@ class CatalogService:
                     .group_by(ProductSpec.value_text)
                     .order_by(ProductSpec.value_text)
                 )
-                opts_res = await db.execute(opts_stmt)
+                opts_res = await db.execute(text_opts_stmt)
                 options = [
                     SpecOptionFacetOut(
                         value=str(r[0]),

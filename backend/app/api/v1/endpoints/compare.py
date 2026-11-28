@@ -25,7 +25,7 @@ router = APIRouter()
 async def compare_matrix(
     payload: CompareRequestPayload,
     db: AsyncSession = Depends(get_db),
-):
+) -> ApiResponse[CompareMatrixData]:
     matrix = await CompareService.build_compare_matrix(db, payload.product_ids)
     return ApiResponse(data=matrix)
 
@@ -36,7 +36,7 @@ async def compare_verdict(
     request: Request,
     current_user: User | None = Depends(get_optional_user),
     db: AsyncSession = Depends(get_db),
-):
+) -> ApiResponse[CompareVerdictOut]:
     redis = get_redis_client()
     verdict = await VerdictService.generate_verdict(
         db=db,
@@ -56,7 +56,7 @@ async def list_comparisons(
     per_page: int = Query(12, ge=1, le=50),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
-):
+) -> PaginatedResponse[SavedComparisonOut]:
     items, total, last_page = await CompareService.list_user_comparisons(
         db=db,
         user=current_user,
@@ -91,7 +91,7 @@ async def create_comparison(
     payload: CreateComparisonPayload,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
-):
+) -> ApiResponse[SavedComparisonDetailOut]:
     detail = await CompareService.create_comparison(
         db=db,
         user=current_user,
@@ -107,7 +107,7 @@ async def get_comparison(
     id: int,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
-):
+) -> ApiResponse[SavedComparisonDetailOut]:
     detail = await CompareService.get_comparison_detail(db, id, current_user)
     return ApiResponse(data=detail)
 
@@ -118,7 +118,7 @@ async def update_comparison(
     payload: UpdateComparisonPayload,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
-):
+) -> ApiResponse[SavedComparisonDetailOut]:
     detail = await CompareService.update_comparison(
         db=db,
         comparison_id=id,
@@ -134,7 +134,7 @@ async def delete_comparison(
     id: int,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
-):
+) -> Response:
     await CompareService.delete_comparison(db, id, current_user)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
@@ -144,7 +144,7 @@ async def share_comparison(
     id: int,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
-):
+) -> ApiResponse[dict[str, str]]:
     token = await CompareService.share_comparison(db, id, current_user)
     return ApiResponse(data={"share_token": token})
 
@@ -154,7 +154,7 @@ async def stop_sharing_comparison(
     id: int,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
-):
+) -> Response:
     await CompareService.stop_sharing_comparison(db, id, current_user)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
@@ -163,6 +163,6 @@ async def stop_sharing_comparison(
 async def get_shared_comparison(
     token: str,
     db: AsyncSession = Depends(get_db),
-):
+) -> ApiResponse[SharedComparisonOut]:
     shared = await CompareService.get_shared_comparison(db, token)
     return ApiResponse(data=shared)

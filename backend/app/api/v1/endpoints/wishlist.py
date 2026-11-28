@@ -17,7 +17,7 @@ async def get_wishlist(
     per_page: int = Query(48, ge=1, le=100),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
-):
+) -> PaginatedResponse[WishlistItemOut]:
     items, total, last_page = await WishlistService.get_wishlist(
         db=db,
         user=current_user,
@@ -49,7 +49,7 @@ async def add_wishlist_item(
     response: Response,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
-):
+) -> ApiResponse[WishlistItemOut]:
     item, was_created = await WishlistService.add_item(
         db=db,
         user=current_user,
@@ -65,7 +65,7 @@ async def remove_wishlist_item(
     product_id: int,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
-):
+) -> Response:
     await WishlistService.remove_item(
         db=db,
         user=current_user,

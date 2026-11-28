@@ -55,7 +55,7 @@ describe('BackendWakeupGate', () => {
     vi.restoreAllMocks();
   });
 
-  it('does not show the waiting screen when the backend responds quickly', async () => {
+  it('does not show any notice when the backend responds quickly', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(
       jsonResponse({ data: { status: 'ok' } }),
     );
@@ -67,11 +67,14 @@ describe('BackendWakeupGate', () => {
       expect(globalThis.fetch).toHaveBeenCalledTimes(1);
     });
     expect(
+      screen.queryByText(/Waking up live demo server/i),
+    ).not.toBeInTheDocument();
+    expect(
       screen.queryByText("Just a moment! We're getting things ready for you."),
     ).not.toBeInTheDocument();
   });
 
-  it('shows waiting screen when backend is waking up and auto-dismisses on recovery', async () => {
+  it('shows non-blocking banner on / while waking up and auto-dismisses on recovery', async () => {
     let calls = 0;
     vi.spyOn(globalThis, 'fetch').mockImplementation(async () => {
       calls += 1;
@@ -87,12 +90,38 @@ describe('BackendWakeupGate', () => {
     const { invalidateSpy } = renderGate('/');
 
     expect(
+      await screen.findByText(/Waking up live demo server/i),
+    ).toBeInTheDocument();
+    expect(screen.getByTestId('app-content')).toBeVisible();
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+
+    await waitFor(() => {
+      expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    });
+
+    expect(calls).toBe(3);
+    expect(invalidateSpy).toHaveBeenCalled();
+  });
+
+  it('shows full waiting overlay on /assistant and auto-dismisses on recovery', async () => {
+    let calls = 0;
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async () => {
+      calls += 1;
+      if (calls < 3) {
+        return jsonResponse(
+          { error: { code: 'service_unavailable', message: 'Sleeping' } },
+          503,
+        );
+      }
+      return jsonResponse({ data: { status: 'ok' } });
+    });
+
+    const { invalidateSpy } = renderGate('/assistant');
+
+    expect(
       await screen.findByText(
         "Just a moment! We're getting things ready for you.",
       ),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText(/Our server is waking up\. This usually takes a few/i),
     ).toBeInTheDocument();
 
     await waitFor(() => {
@@ -119,7 +148,7 @@ describe('BackendWakeupGate', () => {
       return jsonResponse({ data: { status: 'ok' } });
     });
 
-    renderGate('/', { maxWaitMs: 60, retryIntervalMs: 25 });
+    renderGate('/assistant', { maxWaitMs: 60, retryIntervalMs: 25 });
 
     expect(
       await screen.findByText('Unable to reach the server right now.'),

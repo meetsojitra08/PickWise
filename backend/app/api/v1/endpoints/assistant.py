@@ -23,7 +23,7 @@ router = APIRouter()
 async def get_ai_quota(
     request: Request,
     current_user: User | None = Depends(get_optional_user),
-):
+) -> ApiResponse[AiQuotaOut]:
     redis = get_redis_client()
     quota = await AiQuotaService.snapshot(redis, request, current_user)
     return ApiResponse(data=quota)
@@ -36,7 +36,7 @@ async def list_conversations(
     per_page: int = Query(20, ge=1, le=50),
     current_user: User | None = Depends(get_optional_user),
     db: AsyncSession = Depends(get_db),
-):
+) -> PaginatedResponse[AiConversationSummaryOut]:
     session_key = AssistantService.resolve_session_key(request)
     summaries, total, last_page = await AssistantService.list_conversations(
         db=db,
@@ -76,7 +76,7 @@ async def create_conversation(
     payload: CreateConversationPayload | None = None,
     current_user: User | None = Depends(get_optional_user),
     db: AsyncSession = Depends(get_db),
-):
+) -> ApiResponse[AiConversationDetailOut]:
     session_key = AssistantService.resolve_session_key(request)
     title = payload.title if payload else None
     conv = await AssistantService.create_conversation(
@@ -94,7 +94,7 @@ async def get_conversation(
     request: Request,
     current_user: User | None = Depends(get_optional_user),
     db: AsyncSession = Depends(get_db),
-):
+) -> ApiResponse[AiConversationDetailOut]:
     session_key = AssistantService.resolve_session_key(request)
     conv = await AssistantService.get_conversation(
         db=db,
@@ -111,7 +111,7 @@ async def delete_conversation(
     request: Request,
     current_user: User | None = Depends(get_optional_user),
     db: AsyncSession = Depends(get_db),
-):
+) -> Response:
     session_key = AssistantService.resolve_session_key(request)
     await AssistantService.delete_conversation(
         db=db,
@@ -133,7 +133,7 @@ async def send_message(
     request: Request,
     current_user: User | None = Depends(get_optional_user),
     db: AsyncSession = Depends(get_db),
-):
+) -> ApiResponse[AssistantMessageOut]:
     session_key = AssistantService.resolve_session_key(request)
     redis = get_redis_client()
     msg = await AssistantService.send_message(

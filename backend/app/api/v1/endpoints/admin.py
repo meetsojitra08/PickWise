@@ -39,7 +39,7 @@ router = APIRouter(prefix="/admin", dependencies=[Depends(require_admin)])
 
 
 @router.get("/dashboard", response_model=ApiResponse[AdminDashboardData])
-async def get_dashboard(db: AsyncSession = Depends(get_db)):
+async def get_dashboard(db: AsyncSession = Depends(get_db)) -> ApiResponse[AdminDashboardData]:
     data = await AdminService.get_dashboard(db)
     return ApiResponse(data=data)
 
@@ -53,7 +53,7 @@ async def list_categories(
     page: int = Query(1, ge=1),
     per_page: int = Query(50, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
-):
+) -> PaginatedResponse[AdminCategory]:
     items, total, last_page = await AdminService.list_categories(
         db, search=search, is_active=is_active, parent_id=parent_id, page=page, per_page=per_page
     )
@@ -70,7 +70,7 @@ async def create_category(
     data: AdminCategoryFormData,
     admin: User = Depends(require_admin),
     db: AsyncSession = Depends(get_db),
-):
+) -> ApiResponse[AdminCategory]:
     cat = await AdminService.create_category(db, admin, data)
     return ApiResponse(data=cat)
 
@@ -81,7 +81,7 @@ async def update_category(
     data: dict[str, Any],
     admin: User = Depends(require_admin),
     db: AsyncSession = Depends(get_db),
-):
+) -> ApiResponse[AdminCategory]:
     cat = await AdminService.update_category(db, admin, id, data)
     return ApiResponse(data=cat)
 
@@ -91,7 +91,7 @@ async def delete_category(
     id: int,
     admin: User = Depends(require_admin),
     db: AsyncSession = Depends(get_db),
-):
+) -> Response:
     await AdminService.delete_category(db, admin, id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
@@ -104,7 +104,7 @@ async def list_category_specs(
     category_id: int,
     search: str | None = Query(None),
     db: AsyncSession = Depends(get_db),
-):
+) -> ApiResponse[list[AdminSpecDefinition]]:
     specs = await AdminService.list_category_specs(db, category_id, search=search)
     return ApiResponse(data=specs)
 
@@ -119,7 +119,7 @@ async def create_category_spec(
     data: AdminSpecDefinitionFormData,
     admin: User = Depends(require_admin),
     db: AsyncSession = Depends(get_db),
-):
+) -> ApiResponse[AdminSpecDefinition]:
     spec = await AdminService.create_spec(db, admin, category_id, data)
     return ApiResponse(data=spec)
 
@@ -133,7 +133,7 @@ async def update_category_spec(
     data: dict[str, Any],
     admin: User = Depends(require_admin),
     db: AsyncSession = Depends(get_db),
-):
+) -> ApiResponse[AdminSpecDefinition]:
     spec = await AdminService.update_spec(db, admin, category_id, spec_id, data)
     return ApiResponse(data=spec)
 
@@ -144,7 +144,7 @@ async def delete_category_spec(
     spec_id: int,
     admin: User = Depends(require_admin),
     db: AsyncSession = Depends(get_db),
-):
+) -> Response:
     await AdminService.delete_spec(db, admin, category_id, spec_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
@@ -157,7 +157,7 @@ async def list_brands(
     page: int = Query(1, ge=1),
     per_page: int = Query(50, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
-):
+) -> PaginatedResponse[AdminBrand]:
     items, total, last_page = await AdminService.list_brands(
         db, search=search, sort=sort, page=page, per_page=per_page
     )
@@ -172,7 +172,7 @@ async def create_brand(
     data: AdminBrandFormData,
     admin: User = Depends(require_admin),
     db: AsyncSession = Depends(get_db),
-):
+) -> ApiResponse[AdminBrand]:
     brand = await AdminService.create_brand(db, admin, data)
     return ApiResponse(data=brand)
 
@@ -183,7 +183,7 @@ async def update_brand(
     data: dict[str, Any],
     admin: User = Depends(require_admin),
     db: AsyncSession = Depends(get_db),
-):
+) -> ApiResponse[AdminBrand]:
     brand = await AdminService.update_brand(db, admin, id, data)
     return ApiResponse(data=brand)
 
@@ -193,7 +193,7 @@ async def delete_brand(
     id: int,
     admin: User = Depends(require_admin),
     db: AsyncSession = Depends(get_db),
-):
+) -> Response:
     await AdminService.delete_brand(db, admin, id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
@@ -211,7 +211,7 @@ async def list_products(
     page: int = Query(1, ge=1),
     per_page: int = Query(24, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
-):
+) -> PaginatedResponse[AdminProduct]:
     items, total, last_page = await AdminService.list_products(
         db,
         search=search,
@@ -234,7 +234,7 @@ async def list_products(
 async def get_product(
     id: int,
     db: AsyncSession = Depends(get_db),
-):
+) -> ApiResponse[AdminProduct]:
     p = await AdminService.get_product(db, id)
     return ApiResponse(data=p)
 
@@ -246,7 +246,7 @@ async def create_product(
     data: AdminProductFormData,
     admin: User = Depends(require_admin),
     db: AsyncSession = Depends(get_db),
-):
+) -> ApiResponse[AdminProduct]:
     p = await AdminService.create_product(db, admin, data)
     return ApiResponse(data=p)
 
@@ -256,7 +256,7 @@ async def bulk_update_product_status(
     payload: AdminBulkStatusPayload,
     admin: User = Depends(require_admin),
     db: AsyncSession = Depends(get_db),
-):
+) -> Response:
     await AdminService.bulk_product_status(db, admin, payload.product_ids, payload.is_published)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
@@ -267,7 +267,7 @@ async def update_product(
     data: dict[str, Any],
     admin: User = Depends(require_admin),
     db: AsyncSession = Depends(get_db),
-):
+) -> ApiResponse[AdminProduct]:
     p = await AdminService.update_product(db, admin, id, data)
     return ApiResponse(data=p)
 
@@ -277,7 +277,7 @@ async def delete_product(
     id: int,
     admin: User = Depends(require_admin),
     db: AsyncSession = Depends(get_db),
-):
+) -> Response:
     await AdminService.delete_product(db, admin, id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
@@ -287,7 +287,7 @@ async def delete_product(
 async def list_product_images(
     product_id: int,
     db: AsyncSession = Depends(get_db),
-):
+) -> ApiResponse[list[AdminProductImage]]:
     imgs = await AdminService.list_product_images(db, product_id)
     return ApiResponse(data=imgs)
 
@@ -304,7 +304,7 @@ async def upload_product_image(
     is_primary: bool = Form(False),
     admin: User = Depends(require_admin),
     db: AsyncSession = Depends(get_db),
-):
+) -> ApiResponse[AdminProductImage]:
     # Save file to storage/public/products
     from app.db.generate_media import PUBLIC_STORAGE_DIR
 
@@ -331,7 +331,7 @@ async def reorder_product_images(
     payload: AdminProductImageReorderPayload,
     admin: User = Depends(require_admin),
     db: AsyncSession = Depends(get_db),
-):
+) -> ApiResponse[list[AdminProductImage]]:
     imgs = await AdminService.reorder_product_images(
         db, admin, product_id, image_ids=payload.image_ids, primary_id=payload.primary_id
     )
@@ -347,7 +347,7 @@ async def update_product_image(
     payload: AdminProductImageUpdatePayload,
     admin: User = Depends(require_admin),
     db: AsyncSession = Depends(get_db),
-):
+) -> ApiResponse[AdminProductImage]:
     img = await AdminService.update_product_image(
         db,
         admin,
@@ -366,7 +366,7 @@ async def delete_product_image(
     image_id: int,
     admin: User = Depends(require_admin),
     db: AsyncSession = Depends(get_db),
-):
+) -> Response:
     await AdminService.delete_product_image(db, admin, product_id, image_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
@@ -381,7 +381,7 @@ async def list_users(
     page: int = Query(1, ge=1),
     per_page: int = Query(25, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
-):
+) -> PaginatedResponse[AdminUser]:
     items, total, last_page = await AdminService.list_users(
         db, search=search, role=role, is_active=is_active, sort=sort, page=page, per_page=per_page
     )
@@ -397,7 +397,7 @@ async def update_user(
     payload: UpdateAdminUserPayload,
     admin: User = Depends(require_admin),
     db: AsyncSession = Depends(get_db),
-):
+) -> ApiResponse[AdminUser]:
     u = await AdminService.update_user(
         db, admin, user_id, is_active=payload.is_active, role=payload.role
     )
@@ -415,7 +415,7 @@ async def list_reviews(
     page: int = Query(1, ge=1),
     per_page: int = Query(25, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
-):
+) -> PaginatedResponse[AdminReview]:
     items, total, last_page = await AdminService.list_reviews(
         db,
         status=status,
@@ -437,7 +437,7 @@ async def bulk_moderate_reviews(
     payload: BulkModerateReviewsPayload,
     admin: User = Depends(require_admin),
     db: AsyncSession = Depends(get_db),
-):
+) -> ApiResponse[BulkModerateReviewsResponse]:
     cnt = await AdminService.bulk_moderate_reviews(db, admin, payload.review_ids, payload.status)
     return ApiResponse(data=BulkModerateReviewsResponse(count=cnt, status=payload.status))
 
@@ -448,7 +448,7 @@ async def moderate_review(
     payload: ModerateReviewPayload,
     admin: User = Depends(require_admin),
     db: AsyncSession = Depends(get_db),
-):
+) -> ApiResponse[AdminReview]:
     r = await AdminService.moderate_review(db, admin, review_id, payload.status)
     return ApiResponse(data=r)
 
@@ -458,7 +458,7 @@ async def delete_review(
     review_id: int,
     admin: User = Depends(require_admin),
     db: AsyncSession = Depends(get_db),
-):
+) -> Response:
     await AdminService.delete_review(db, admin, review_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
@@ -471,7 +471,7 @@ async def regenerate_summary(
     product_id: int,
     admin: User = Depends(require_admin),
     db: AsyncSession = Depends(get_db),
-):
+) -> ApiResponse[RegenerateSummaryResponse]:
     await AdminService.regenerate_review_summary(db, admin, product_id)
     return ApiResponse(
         data=RegenerateSummaryResponse(
@@ -493,7 +493,7 @@ async def get_ai_usage(
     page: int = Query(1, ge=1),
     per_page: int = Query(25, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
-):
+) -> ApiResponse[AdminAiUsageData]:
     data = await AdminService.get_ai_usage(
         db,
         start_date=start_date,
@@ -518,7 +518,7 @@ async def get_activity_logs(
     page: int = Query(1, ge=1),
     per_page: int = Query(25, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
-):
+) -> PaginatedResponse[AdminActivityItem]:
     items, total, last_page = await AdminService.get_activity_logs(
         db,
         start_date=start_date,

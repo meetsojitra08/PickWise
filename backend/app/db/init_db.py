@@ -6,7 +6,7 @@ from app.db.base import Base
 from app.db.session import engine
 
 
-async def init_database():
+async def init_database() -> None:
     print("Connecting to PostgreSQL and creating extensions/tables...")
     async with engine.begin() as conn:
         # Enable required PostgreSQL extensions

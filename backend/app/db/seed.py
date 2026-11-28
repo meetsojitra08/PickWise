@@ -48,7 +48,7 @@ def round_historical_rupees(raw_rupees: int, current_rupees: int) -> int:
     return max(100, rounded)
 
 
-async def seed_all():
+async def seed_all() -> None:
     print("Initializing database...")
     await init_database()
 
@@ -362,6 +362,21 @@ async def seed_all():
             "Database seed completed successfully! "
             "60 products seeded with specs, prices, and AI summaries."
         )
+
+
+async def seed_if_empty() -> bool:
+    """Seed the database only if the products table is missing or empty."""
+    try:
+        async with AsyncSessionLocal() as db:
+            existing = (await db.execute(select(Product.id).limit(1))).scalar_one_or_none()
+            if existing is not None:
+                return False
+    except Exception:
+        # Table may not exist yet on a fresh database
+        pass
+
+    await seed_all()
+    return True
 
 
 if __name__ == "__main__":

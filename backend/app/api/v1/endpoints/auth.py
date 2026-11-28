@@ -1,3 +1,5 @@
+from typing import Any
+
 from fastapi import APIRouter, Depends, Request, Response, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -25,7 +27,7 @@ async def register(
     payload: RegisterRequest,
     response: Response,
     db: AsyncSession = Depends(get_db),
-):
+) -> dict[str, UserOut]:
     existing = (
         await db.execute(select(User).where(User.email == payload.email.lower()))
     ).scalar_one_or_none()
@@ -57,7 +59,7 @@ async def login(
     payload: LoginRequest,
     response: Response,
     db: AsyncSession = Depends(get_db),
-):
+) -> dict[str, UserOut]:
     user = (
         await db.execute(select(User).where(User.email == payload.email.lower()))
     ).scalar_one_or_none()
@@ -81,7 +83,7 @@ async def logout(
     request: Request,
     response: Response,
     user: User = Depends(get_current_user),
-):
+) -> dict[str, Any]:
     session_id = request.cookies.get(settings.SESSION_COOKIE_NAME)
     redis = get_redis_client()
     await destroy_user_session(session_id, response, redis)
@@ -92,5 +94,5 @@ async def logout(
 @router.get("/me", status_code=status.HTTP_200_OK)
 async def me(
     user: User = Depends(get_current_user),
-):
+) -> dict[str, UserOut]:
     return {"data": UserOut.from_orm(user)}

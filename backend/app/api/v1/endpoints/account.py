@@ -1,3 +1,5 @@
+from typing import Any
+
 from fastapi import APIRouter, Depends, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -22,7 +24,7 @@ async def update_profile(
     payload: UpdateProfileRequest,
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
-):
+) -> dict[str, UserOut]:
     email_clean = payload.email.lower()
     if email_clean != user.email:
         existing = (
@@ -47,7 +49,7 @@ async def update_password(
     payload: UpdatePasswordRequest,
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
-):
+) -> dict[str, Any]:
     if payload.current_password and not verify_password(payload.current_password, user.password):
         raise ValidationException(
             "The provided password does not match your current password.",
@@ -67,7 +69,7 @@ async def update_preferences(
     payload: UpdatePreferencesRequest,
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
-):
+) -> dict[str, UserOut]:
     current_prefs = dict(user.preferences or {})
     if payload.budget_default is not None:
         current_prefs["budget_default"] = payload.budget_default

@@ -1,5 +1,9 @@
+import asyncio
+import logging
 import mimetypes
+from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from typing import Any, cast
 
 from fastapi import FastAPI, Response
 from fastapi.exceptions import RequestValidationError
@@ -19,16 +23,31 @@ from app.core.exceptions import (
 from app.core.middleware import CsrfMiddleware, RequestIdMiddleware
 from app.core.security import generate_csrf_token
 from app.db.generate_media import PUBLIC_STORAGE_DIR, ensure_media_assets
+from app.db.seed import seed_if_empty
 from app.db.session import engine
+
+logger = logging.getLogger(__name__)
+
+
+async def _background_startup_tasks() -> None:
+    try:
+        PUBLIC_STORAGE_DIR.mkdir(parents=True, exist_ok=True)
+        await asyncio.to_thread(ensure_media_assets, PUBLIC_STORAGE_DIR)
+        await seed_if_empty()
+    except Exception:
+        logger.exception("Background startup media/seed task failed")
 
 
 @asynccontextmanager
-async def lifespan(app: FastAPI):
-    PUBLIC_STORAGE_DIR.mkdir(parents=True, exist_ok=True)
-    ensure_media_assets(PUBLIC_STORAGE_DIR)
-    yield
-    # Cleanup database engine connections on shutdown
-    await engine.dispose()
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    startup_task = asyncio.create_task(_background_startup_tasks())
+    try:
+        yield
+    finally:
+        if not startup_task.done():
+            startup_task.cancel()
+        # Cleanup database engine connections on shutdown
+        await engine.dispose()
 
 
 app = FastAPI(
@@ -55,16 +74,16 @@ app.add_middleware(
 )
 
 # Exception Handlers
-app.add_exception_handler(AppException, app_exception_handler)
-app.add_exception_handler(RequestValidationError, validation_exception_handler)
-app.add_exception_handler(StarletteHTTPException, http_exception_handler)
-app.add_exception_handler(Exception, generic_exception_handler)
+app.add_exception_handler(AppException, cast(Any, app_exception_handler))
+app.add_exception_handler(RequestValidationError, cast(Any, validation_exception_handler))
+app.add_exception_handler(StarletteHTTPException, cast(Any, http_exception_handler))
+app.add_exception_handler(Exception, cast(Any, generic_exception_handler))
 
 
 # Laravel Sanctum CSRF compatibility route
 @app.get("/sanctum/csrf-cookie")
 @app.head("/sanctum/csrf-cookie")
-async def sanctum_csrf_cookie(response: Response):
+async def sanctum_csrf_cookie(response: Response) -> Response:
     token = generate_csrf_token()
     response.status_code = 204
     is_secure = (
@@ -85,7 +104,7 @@ async def sanctum_csrf_cookie(response: Response):
 
 # Framework health route
 @app.get("/up", status_code=200)
-async def up_check():
+async def up_check() -> dict[str, str]:
     return {"status": "ok"}
 
 

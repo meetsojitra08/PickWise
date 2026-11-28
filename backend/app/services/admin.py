@@ -254,7 +254,8 @@ class AdminService:
                 .group_by(Category.parent_id)
             )
             for pid, cnt in (await db.execute(cc_stmt)).all():
-                child_counts[pid] = cnt
+                if pid is not None:
+                    child_counts[pid] = cnt
 
         result = [
             AdminCategory(
@@ -1015,7 +1016,8 @@ class AdminService:
                 .group_by(Review.user_id)
             )
             for uid, cnt in (await db.execute(rc_stmt)).all():
-                rev_counts[uid] = cnt
+                if uid is not None:
+                    rev_counts[uid] = cnt
 
         items = [
             AdminUser(
@@ -1365,7 +1367,7 @@ class AdminService:
         log_items = [
             AdminAiUsageLogItem(
                 id=entry.id,
-                user=users_map.get(entry.user_id),
+                user=users_map.get(entry.user_id) if entry.user_id is not None else None,
                 feature=entry.feature,
                 model=entry.model,
                 prompt_tokens=entry.prompt_tokens,

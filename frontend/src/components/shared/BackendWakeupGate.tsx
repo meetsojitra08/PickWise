@@ -6,7 +6,7 @@ import {
   type ReactNode,
 } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { AlertCircle, RotateCcw } from 'lucide-react';
+import { AlertCircle, RotateCcw, X } from 'lucide-react';
 import { useLocation } from 'react-router';
 import { PickwiseLogo } from '@/components/shared/PickwiseLogo';
 import { AiMark } from '@/components/shared/VerdictPanel';
@@ -26,6 +26,21 @@ const DEFAULT_MAX_WAIT_MS = 90_000;
 const FADE_OUT_DURATION_MS = 280;
 
 const BYPASS_ROUTE_PREFIXES = ['/preview/verdict'];
+const BLOCKING_ROUTE_PREFIXES = [
+  '/assistant',
+  '/compare',
+  '/account',
+  '/admin',
+  '/login',
+  '/register',
+];
+
+function isBlockingRoute(pathname: string): boolean {
+  if (pathname.startsWith('/compare/shared/')) {
+    return false;
+  }
+  return BLOCKING_ROUTE_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+}
 
 export interface BackendWakeupGateProps {
   children: ReactNode;
@@ -50,14 +65,17 @@ export function BackendWakeupGate({
 }: BackendWakeupGateProps) {
   const queryClient = useQueryClient();
   const location = useLocation();
+
   const isBypassedRoute = BYPASS_ROUTE_PREFIXES.some((prefix) =>
     location.pathname.startsWith(prefix),
   );
+  const requiresBlockingOverlay = isBlockingRoute(location.pathname);
 
   const [status, setStatus] = useState<GateStatus>(() =>
     isBypassedRoute ? 'ready' : 'checking',
   );
   const [isVisible, setIsVisible] = useState(false);
+  const [isDismissed, setIsDismissed] = useState(false);
   const [isExiting, setIsExiting] = useState(false);
   const [isExtendedWait, setIsExtendedWait] = useState(false);
   const [attemptCount, setAttemptCount] = useState(0);
@@ -74,6 +92,7 @@ export function BackendWakeupGate({
     setAttemptCount(0);
     setElapsedSeconds(0);
     setIsExiting(false);
+    setIsDismissed(false);
     setStatus('waking');
     setIsVisible(true);
     showedOverlayRef.current = true;
@@ -149,7 +168,6 @@ export function BackendWakeupGate({
         return;
       }
 
-      // First failure should immediately reveal the waking screen
       showedOverlayRef.current = true;
       setStatus('waking');
       setIsVisible(true);
@@ -187,13 +205,81 @@ export function BackendWakeupGate({
     queryClient,
   ]);
 
-  const showGate = !isBypassedRoute && isVisible && status !== 'ready';
+  const showNotice =
+    !isBypassedRoute && !isDismissed && isVisible && status !== 'ready';
 
   return (
     <>
       {children}
 
-      {showGate && (
+      {showNotice && !requiresBlockingOverlay && (
+        <aside
+          role={status === 'error' ? 'alert' : 'status'}
+          aria-live="polite"
+          aria-label="Backend connection status"
+          className={cn(
+            'fixed right-4 bottom-4 left-4 z-50 mx-auto max-w-xl transition-all duration-300 sm:right-6 sm:bottom-6 sm:left-auto sm:w-full',
+            isExiting
+              ? 'pointer-events-none translate-y-2 opacity-0'
+              : 'translate-y-0 opacity-100',
+          )}
+        >
+          <div className="flex items-start justify-between gap-3 rounded-card border border-border bg-card/95 p-3.5 shadow-float backdrop-blur-md sm:items-center sm:px-4">
+            <div className="flex min-w-0 items-start gap-3 sm:items-center">
+              {status === 'error' ? (
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-control bg-negative-subtle text-negative">
+                  <AlertCircle className="size-4" aria-hidden="true" />
+                </span>
+              ) : (
+                <span className="relative flex size-8 shrink-0 items-center justify-center rounded-control border border-accent/40 bg-verdict-surface">
+                  <AiMark className="size-4 animate-pulse text-accent" />
+                </span>
+              )}
+
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-foreground sm:text-sm">
+                  {status === 'error'
+                    ? 'Demo server is still offline'
+                    : isExtendedWait
+                      ? 'Still waking up demo server…'
+                      : 'Waking up live demo server…'}
+                </p>
+                <p className="mt-0.5 text-xs text-muted-foreground">
+                  {status === 'error'
+                    ? 'You can keep browsing or retry connecting to live data.'
+                    : `Explore the page freely — live catalog & AI connect automatically${elapsedSeconds > 0 ? ` (${elapsedSeconds}s)` : ''}.`}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex shrink-0 items-center gap-1.5">
+              {status === 'error' && (
+                <Button
+                  type="button"
+                  size="xs"
+                  onClick={triggerRetry}
+                  className="gap-1 rounded-control"
+                >
+                  <RotateCcw className="size-3" aria-hidden="true" />
+                  <span>Retry</span>
+                </Button>
+              )}
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-xs"
+                onClick={() => setIsDismissed(true)}
+                aria-label="Dismiss server status notice"
+                className="text-muted-foreground hover:text-foreground"
+              >
+                <X className="size-3.5" aria-hidden="true" />
+              </Button>
+            </div>
+          </div>
+        </aside>
+      )}
+
+      {showNotice && requiresBlockingOverlay && (
         <div
           role={status === 'error' ? 'alertdialog' : 'status'}
           aria-live="polite"
@@ -245,10 +331,7 @@ export function BackendWakeupGate({
                     type="button"
                     variant="ghost"
                     size="lg"
-                    onClick={() => {
-                      setIsVisible(false);
-                      setStatus('ready');
-                    }}
+                    onClick={() => setIsDismissed(true)}
                     className="rounded-control text-muted-foreground"
                   >
                     Dismiss
@@ -257,7 +340,6 @@ export function BackendWakeupGate({
               </div>
             ) : (
               <div className="mt-6 flex flex-col items-center">
-                {/* Animated Pickwise Emblem */}
                 <div className="relative flex size-14 items-center justify-center">
                   <span
                     aria-hidden="true"
@@ -286,7 +368,6 @@ export function BackendWakeupGate({
                     : 'Our server is waking up. This usually takes a few seconds. Please wait while we establish a connection.'}
                 </p>
 
-                {/* Indeterminate Progress Bar */}
                 <div
                   aria-hidden="true"
                   className="mt-6 h-1.5 w-full overflow-hidden rounded-full bg-muted"
@@ -294,7 +375,6 @@ export function BackendWakeupGate({
                   <div className="h-full w-2/5 animate-wakeup-progress rounded-full bg-accent" />
                 </div>
 
-                {/* Live Connection Status Metadata */}
                 <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-border/70 bg-muted/50 px-3 py-1 text-xs text-muted-foreground tabular-nums">
                   <span className="size-1.5 animate-pulse rounded-full bg-accent" />
                   <span>

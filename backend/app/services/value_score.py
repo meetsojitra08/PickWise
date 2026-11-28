@@ -14,6 +14,16 @@ class ValueScoreCalculator:
     RATING_PRIOR_COUNT = 5
 
     @classmethod
+    async def recalculate_for_product(
+        cls, db: AsyncSession, product_id: int
+    ) -> dict[int, int | None]:
+        stmt = select(Product.category_id).where(Product.id == product_id)
+        category_id = (await db.execute(stmt)).scalar_one_or_none()
+        if category_id is None:
+            return {}
+        return await cls.recalculate_category(db, category_id)
+
+    @classmethod
     async def recalculate_category(
         cls, db: AsyncSession, category_id: int
     ) -> dict[int, int | None]:
